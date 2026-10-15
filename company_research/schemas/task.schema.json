@@ -1,0 +1,177 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "company": {
+      "type": "object",
+      "properties": {
+        "name_zh": {
+          "type": "string"
+        },
+        "name_en": {
+          "type": "string"
+        },
+        "industry_level1": {
+          "type": "string"
+        },
+        "industry_level2": {
+          "type": "string"
+        },
+        "official_website": {
+          "type": "string"
+        },
+        "company_type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name_zh",
+        "name_en",
+        "industry_level1",
+        "industry_level2",
+        "official_website",
+        "company_type"
+      ],
+      "additionalProperties": false
+    },
+    "reference": {
+      "type": "object",
+      "properties": {
+        "input_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "kind": {
+          "enum": [
+            "csv",
+            "json"
+          ]
+        },
+        "record_number": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "input_path",
+        "sha256",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "research_as_of": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "start_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "source_types": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "official",
+              "official_news",
+              "official_report",
+              "encyclopedia",
+              "supplementary",
+              "regulatory",
+              "media",
+              "industry",
+              "other"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "window": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "end": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        },
+        "max_developments": {
+          "const": 5
+        },
+        "body_han_min": {
+          "const": 800
+        },
+        "body_han_max": {
+          "const": 1500
+        },
+        "sections": {
+          "const": [
+            "basic_info",
+            "overview",
+            "business",
+            "global_presence",
+            "developments"
+          ]
+        },
+        "exclude_remarks": {
+          "const": true
+        },
+        "source_priority": {
+          "const": [
+            "supplementary",
+            "official",
+            "other"
+          ]
+        }
+      },
+      "required": [
+        "source_types",
+        "window",
+        "max_developments",
+        "body_han_min",
+        "body_han_max",
+        "sections",
+        "exclude_remarks"
+      ],
+      "additionalProperties": false
+    },
+    "supplementary_material": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "task_id",
+    "company",
+    "reference",
+    "research_as_of",
+    "start_url",
+    "constraints"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

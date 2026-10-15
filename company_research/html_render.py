@@ -1,0 +1,213 @@
+# Render validated company content as a standalone, static page.
+
+from html import escape
+from importlib.resources import files
+import json
+from string import Template
+from urllib.parse import urlsplit
+
+from .publication import publishable_profile
+
+TEMPLATE_VERSION = 'company-report'
+
+
+def _text(value):
+    return escape(str(value), quote=True)
+
+
+def _url(value):
+    if not isinstance(value, str) or any(ord(c) < 33 for c in value):
+        return ''
+    try:
+        parts = urlsplit(value)
+        if parts.scheme not in ('http', 'https') or not parts.hostname:
+            return ''
+        if parts.username is not None or parts.password is not None:
+            return ''
+        parts.port
+    except ValueError:
+        return ''
+    return value
+
+
+def _link(url, label, class_name='text-link'):
+    url = _url(url)
+    if not url:
+        return ''
+    return f'<a class="{class_name}" href="{_text(url)}" target="_blank" rel="noopener noreferrer">{_text(label)}<span aria-hidden="true"> ↗</span></a>'
+
+
+def _value(item):
+    value = item['value']
+    if isinstance(value, list):
+        display = '；'.join((str(v['exchange']) + ' ' + str(v['ticker'])) if isinstance(v, dict) else str(v) for v in value)
+    elif isinstance(value, bool):
+        display = '是' if value else '否'
+    else:
+        display = str(value)
+    if item.get('display'):
+        display = item['display']
+    elif item.get('unit'):
+        display += ' ' + item['unit']
+    operator = item.get('operator')
+    words = {'>': ('超过', '多于', '多家', '余', '>'), '>=': ('至少', '不少于', '>='),
+             '<': ('少于', '不足', '<'), '<=': ('至多', '不超过', '<='), '~': ('约', '大约', '~')}
+    if operator and operator != '=' and not any(word in display for word in words.get(operator, ())):
+        display = operator + display
+    context = []
+    if item.get('as_of') and item['as_of'] not in display:
+        context.append('截至 ' + item['as_of'])
+    if item.get('period'):
+        period = item['period']
+        year = period['start'][:4]
+        full = period['start'] == year + '-01-01' and period['end'] == year + '-12-31'
+        if not (full and year in display + item['label']):
+            context.append(year + ' 年' if full else period['start'] + ' 至 ' + period['end'])
+    if item.get('scope') and item['scope'] not in display + item['label']:
+        context.append(item['scope'])
+    return display, ' · '.join(context)
+
+
+def render_html(profile):
+    if profile.get('artifact_kind') != 'company_profile':
+        profile = publishable_profile(profile)
+    sources = profile['sources']
+    numbers = {source['id']: i for i, source in enumerate(sources, 1)}
+
+    def citations(ids):
+        if not ids:
+            return ''
+        return '<sup class="citations">' + ' '.join(
+            f'<a href="#source-{numbers[sid]}" aria-label="来源 {numbers[sid]}">[{numbers[sid]}]</a>' for sid in ids) + '</sup>'
+
+    def paragraph(record, field='text'):
+        return '<p>' + _text(record[field]) + citations(record['source_ids']) + '</p>'
+
+    def paragraphs(section):
+        return ''.join(paragraph(record) for record in profile[section]['paragraphs'])
+
+    sections = []
+
+    def section(number, identifier, title, body):
+        if not body:
+            return
+        sections.append((identifier, title,
+            f'<section class="profile-section" id="{identifier}" aria-labelledby="heading-{identifier}">'
+            f'<h2 id="heading-{identifier}"><span>{number:02d}</span>{title}</h2>{body}</section>'))
+
+    metrics = []
+    for item in profile['basic_info']:
+        if item['value'] is None:
+            continue
+        display, context = _value(item)
+        metrics.append('<div class="metric"><dt>' + _text(item['label']) + '</dt><dd>' + _text(display)
+            + citations(item['source_ids']) + ('<small>' + _text(context) + '</small>' if context else '') + '</dd></div>')
+    section(1, 'basic', '基本信息', '<dl class="metric-grid">' + ''.join(metrics) + '</dl>' if metrics else '')
+    section(2, 'overview', '企业概览', '<div class="prose">' + paragraphs('overview') + '</div>' if profile['overview']['paragraphs'] else '')
+
+    def industries(items):
+        grouped = {}
+        for item in items:
+            children = grouped.setdefault(item['level1'].strip(), [])
+            secondary = item['level2'].strip()
+            if secondary not in children:
+                children.append(secondary)
+        return ''.join('<dl class="industry-group"><div><dt>一级行业</dt><dd>' + _text(primary)
+            + '</dd></div><div><dt>二级行业</dt><dd>' + _text('、'.join(children)) + '</dd></div></dl>'
+            for primary, children in grouped.items())
+
+    def service_cards(items):
+        return '<div class="card-grid">' + ''.join('<article class="business-card"><h5>' + _text(item['name'])
+            + '</h5>' + paragraph(item, 'description') + _link(item.get('website'), '服务官网') + '</article>'
+            for item in items) + '</div>'
+
+    business = ['<div class="prose">' + paragraphs('business') + '</div>'] if profile['business']['paragraphs'] else []
+    for brand in profile['business'].get('brands', []):
+        body = '<article class="brand"><div class="brand-heading"><h3>' + _text(brand['name']) + '</h3>' + _link(brand.get('website'), '品牌官网') + '</div>'
+        body += industries(brand['industries']) + '<div class="prose">' + paragraph(brand, 'description') + '</div>'
+        if brand['products']:
+            body += '<h4>主要产品</h4><div class="card-grid">'
+            for product in brand['products']:
+                body += '<article class="business-card"><h5>' + _text(product['category']) + '</h5>' + paragraph(product, 'description')
+                details = []
+                for key, label in [('series', '主要系列'), ('representative_products', '代表产品')]:
+                    if product[key]:
+                        details.append('<div><dt>' + label + '</dt><dd>' + _text('、'.join(product[key])) + '</dd></div>')
+                if details:
+                    body += '<dl class="product-details">' + ''.join(details) + '</dl>'
+                body += _link(product.get('website'), '产品官网') + '</article>'
+            body += '</div>'
+        if brand['services']:
+            body += '<h4>主要服务</h4>' + service_cards(brand['services'])
+        business.append(body + '</article>')
+    if profile['business'].get('services'):
+        business.append('<div class="company-services"><h3>公司服务</h3>' + service_cards(profile['business']['services']) + '</div>')
+    section(3, 'business', '品牌、产品与服务', ''.join(business))
+
+    global_body = '<div class="prose">' + paragraphs('global_presence') + '</div>' if profile['global_presence']['paragraphs'] else ''
+    offices = profile['global_presence'].get('office_count')
+    if offices:
+        display, context = _value(dict(offices, label='办公室数量'))
+        global_body += '<p class="office-count">办公室数量：' + _text(display) + citations(offices['source_ids'])
+        if context:
+            global_body += '<small>' + _text(context) + '</small>'
+        global_body += '</p>'
+    regions = profile['global_presence']['office_regions']
+    if regions:
+        global_body += '<h3 class="subheading">主要办公地</h3><div class="region-grid">' + ''.join(
+            '<article class="region"><h4>' + _text(region['region']) + '</h4><p>' + _text('、'.join(region['countries']))
+            + citations(region['source_ids']) + '</p></article>' for region in regions) + '</div>'
+    section(4, 'global', '海外布局', global_body)
+
+    news = []
+    for item in sorted(profile['developments']['items'], key=lambda item: item['display_date'], reverse=True):
+        category = item.get('category')
+        label = '<span class="news-category">' + _text(category) + '</span>' if category else ''
+        state = {'planned': '计划', 'announced': '已公布'}.get(item['status'])
+        badge = '<span class="status">' + state + '</span>' if state else ''
+        body = paragraph(item, 'summary')
+        future = item.get('future_plan')
+        if future and future not in item['summary']:
+            body += '<p>' + _text(future) + citations(item['source_ids']) + '</p>'
+        news.append('<article class="news-item"><div class="news-date"><time datetime="' + _text(item['display_date']) + '">'
+            + _text(item['display_date']) + '</time>' + label + '</div><div><h3>' + _text(item['title']) + badge + '</h3>' + body + '</div></article>')
+    section(5, 'news', '企业动态', '<div class="news-list">' + ''.join(news) + '</div>' if news else '')
+
+    source_rows = []
+    for i, source in enumerate(sources, 1):
+        details = []
+        if source.get('report_period'):
+            details.append(source['report_period'])
+        if source.get('evidence_pages'):
+            details.append('第 ' + '、'.join(str(page) for page in source['evidence_pages']) + ' 页')
+        source_rows.append(f'<li id="source-{i}"><span class="source-number">[{i}]</span><div>'
+            + ('<span class="source-label">补充资料</span>' if source['type'] == 'supplementary'
+               else _link(source['url'], source['title'], 'source-link'))
+            + ('<small>' + _text(' · '.join(details)) + '</small>' if details else '') + '</div></li>')
+    source_body = '<section class="sources-section" id="sources" aria-labelledby="heading-sources"><h2 id="heading-sources">资料来源</h2><ol class="source-list">' + ''.join(source_rows) + '</ol></section>'
+
+    entity = profile['entity']
+    name = entity['name_zh'] or entity.get('name_en') or ''
+    legal = entity.get('legal_name_zh')
+    hero = '<h1>' + _text(name) + '</h1>'
+    if legal and legal != name:
+        hero += '<p class="legal-name">' + _text(legal) + citations(entity['source_ids']) + '</p>'
+    else:
+        hero += '<p class="identity-citations">' + citations(entity['source_ids']) + '</p>'
+    website = entity.get('corporate_website') or entity.get('corporate_website_en') or profile['input_context'].get('official_website')
+    hero += _link(website, '访问企业官网', 'official-button')
+    overview = profile['overview']['paragraphs']
+    description = overview[0]['text'][:180] if overview else name + '企业资料'
+    structured = {'@context': 'https://schema.org', '@type': 'Organization', 'name': name}
+    if legal:
+        structured['legalName'] = legal
+    if _url(website):
+        structured['url'] = website
+    structured_json = json.dumps(structured, ensure_ascii=False).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
+    package = files('company_research').joinpath('assets')
+    template = Template(package.joinpath('profile.html').read_text(encoding='utf-8'))
+    return template.substitute(title=_text(name + '｜企业百科'), description=_text(description),
+        css=package.joinpath('profile.css').read_text(encoding='utf-8'), hero=hero,
+        navigation=''.join(f'<a href="#{identifier}">{title}</a>' for identifier, title, _ in sections) + '<a href="#sources">资料来源</a>',
+        sections=''.join(body for _, _, body in sections), sources=source_body,
+        date=_text(profile['research_as_of']), structured_data=structured_json, template_version=TEMPLATE_VERSION)

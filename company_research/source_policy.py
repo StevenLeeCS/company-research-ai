@@ -1,0 +1,163 @@
+"""Research source policy and supplementary input/result boundaries."""
+
+import json
+from copy import deepcopy
+from importlib.resources import files
+from jsonschema import Draft202012Validator
+
+SOURCE_TYPES = ['official', 'official_news', 'official_report', 'encyclopedia',
+                'supplementary', 'regulatory', 'media', 'industry', 'other']
+SOURCE_PRIORITY = ['supplementary', 'official', 'other']
+ATTACHMENT_FIELDS = {'attachment', 'attachment_path', 'attachments', 'file_path', 'local_file'}
+
+
+def checked_material(value):
+    if not isinstance(value, str):
+        raise ValueError('补充资料必须为文本。')
+    return value if value.strip() else ''
+
+
+def source_rank(source):
+    kind = source['type']
+    return 0 if kind == 'supplementary' else 1 if kind in ('official', 'official_news', 'official_report') else 2
+
+
+def is_placeholder_host(host):
+    host = host.encode('idna').decode('ascii').lower().rstrip('.')
+    reserved = ('example.com', 'example.org', 'example.net', 'example', 'invalid', 'test', 'localhost')
+    return any(host == domain or host.endswith('.' + domain) for domain in reserved)
+
+
+def _schema():
+    return json.loads(files('company_research').joinpath('schemas','profile.schema.json').read_text('utf-8'))
+
+
+def _supplementary(source):
+    value = {key:source[key] for key in ('id','type','url','accessed_on','published_at') if key in source}
+    value.update(title='补充资料', url=None)
+    return value
+
+
+def _definition_for(value, definition):
+    """Resolve nullable/union shapes before descending into their fields."""
+    choices = definition.get('anyOf', definition.get('oneOf'))
+    if choices:
+        for choice in choices:
+            resolved = _definition_for(value,choice)
+            if resolved is not None:
+                return resolved
+        return None
+    kinds = definition.get('type')
+    if kinds is not None:
+        kinds = kinds if isinstance(kinds,list) else [kinds]
+        if not any(Draft202012Validator.TYPE_CHECKER.is_type(value,kind) for kind in kinds):
+            return None
+    return definition
+
+
+def result_sanitizer(material=''):
+    """Preserve typed facts; remove supplied text echoes from metadata and diagnostics."""
+    schema = _schema()
+
+    def redact(value):
+        if not material:
+            return value
+        forms = {material}
+        for ascii_only in (False, True):
+            escaped = material
+            while len(escaped) <= len(value):
+                encoded = json.dumps(escaped, ensure_ascii=ascii_only)[1:-1]
+                forms.add(encoded)
+                if encoded == escaped:
+                    break
+                escaped = encoded
+        for form in sorted(forms,key=len,reverse=True):
+            value = value.replace(form,'[补充资料原文未保存]')
+        return value
+
+    def metadata(value):
+        if isinstance(value,dict):
+            if value.get('type') == 'supplementary':
+                return _supplementary(value)
+            return {key:'[补充资料原文未保存]' if key=='supplementary_material' else metadata(item)
+                    for key,item in value.items() if key not in ATTACHMENT_FIELDS}
+        if isinstance(value,list):
+            return [metadata(item) for item in value]
+        if isinstance(value,str):
+            try:
+                decoded = json.loads(value)
+            except (ValueError,TypeError):
+                return redact(value)
+            cleaned = metadata(decoded)
+            return json.dumps(cleaned,ensure_ascii=False) if cleaned != decoded else redact(value)
+        return value
+
+    def raw_result(value):
+        if not isinstance(value,str):
+            return metadata(value)
+        try:
+            decoded = json.loads(value)
+        except (ValueError,TypeError):
+            return redact(value)
+        if isinstance(decoded,dict) and set(decoded) & set(schema['properties']):
+            cleaned = typed(decoded,schema)
+        else:
+            cleaned = metadata(decoded)
+        return json.dumps(cleaned,ensure_ascii=False) if cleaned != decoded else value
+
+    def typed(value,definition):
+        definition = _definition_for(value,definition)
+        if definition is None:
+            return metadata(value)
+        if isinstance(value,dict):
+            if value.get('type') == 'supplementary':
+                return _supplementary(value)
+            properties = definition.get('properties')
+            if properties is None:
+                return metadata(value)
+            result = {}
+            for key,item in value.items():
+                if key not in properties and key in ATTACHMENT_FIELDS:
+                    continue
+                if key == 'supplementary_material':
+                    result[key] = '[补充资料原文未保存]'
+                elif key == 'model_content':
+                    result[key] = raw_result(item)
+                elif key == 'quality' or key not in properties:
+                    result[key] = metadata(item)
+                elif key == 'value' and value.get('key') == 'listing' and isinstance(item,list):
+                    result[key] = [{field:deepcopy(fact) if field in ('exchange','ticker') else metadata(fact)
+                                    for field,fact in entry.items()} if isinstance(entry,dict) else typed(entry,{})
+                                   for entry in item]
+                else:
+                    result[key] = typed(item,properties[key])
+            return result
+        if isinstance(value,list):
+            return [typed(item,definition.get('items',{})) for item in value]
+        return value if Draft202012Validator(definition).is_valid(value) else metadata(value)
+
+    return lambda value: typed(value,schema)
+
+
+def research_record(profile):
+    """Project the internal record to documented fields; retain sanitized quality data."""
+    def project(value,definition):
+        definition = _definition_for(value,definition) or {}
+        if isinstance(value,dict):
+            if value.get('type') == 'supplementary':
+                return _supplementary(value)
+            properties = definition.get('properties')
+            if properties is None:
+                return deepcopy(value)
+            return {key:project(value[key],child) for key,child in properties.items() if key in value}
+        if isinstance(value,list):
+            return [project(item,definition.get('items',{})) for item in value]
+        return value
+    record = project(profile,_schema())
+    for metric in record['basic_info']:
+        if metric['key'] == 'listing' and isinstance(metric['value'],list):
+            metric['value'] = [{key:item[key] for key in ('exchange','ticker')} if isinstance(item,dict) else item
+                               for item in metric['value']]
+    return record
+
+
