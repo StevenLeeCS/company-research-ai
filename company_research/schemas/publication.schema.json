@@ -261,14 +261,42 @@
                 "items": {
                   "type": "string"
                 },
-                "minItems": 1
+                "minItems": 0
               }
             },
             "required": [
               "text",
               "source_ids"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "text": {
+                      "const": "-"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "source_ids": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "source_ids": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       },
@@ -294,14 +322,42 @@
                 "items": {
                   "type": "string"
                 },
-                "minItems": 1
+                "minItems": 0
               }
             },
             "required": [
               "text",
               "source_ids"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "text": {
+                      "const": "-"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "source_ids": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "source_ids": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         "brands": {
@@ -536,14 +592,42 @@
                 "items": {
                   "type": "string"
                 },
-                "minItems": 1
+                "minItems": 0
               }
             },
             "required": [
               "text",
               "source_ids"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "text": {
+                      "const": "-"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "source_ids": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "source_ids": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         "office_count": {
@@ -621,7 +705,7 @@
                   "minLength": 1,
                   "pattern": "\\S"
                 },
-                "minItems": 1,
+                "minItems": 0,
                 "uniqueItems": true
               }
             },
@@ -630,13 +714,42 @@
               "countries",
               "source_ids"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "countries": {
+                      "const": [
+                        "-"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "countries"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "source_ids": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "source_ids": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       },
       "required": [
         "paragraphs",
-        "office_count",
         "office_regions"
       ],
       "additionalProperties": false
@@ -798,6 +911,9 @@
           }
         ]
       }
+    },
+    "report_template": {
+      "const": "core-v1"
     }
   },
   "required": [
@@ -815,5 +931,283 @@
     "developments",
     "sources"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "report_template": {
+            "const": "core-v1"
+          }
+        },
+        "required": [
+          "report_template"
+        ]
+      },
+      "then": {
+        "properties": {
+          "basic_info": {
+            "allOf": [
+              {
+                "contains": {
+                  "properties": {
+                    "key": {
+                      "const": "legal_name"
+                    },
+                    "label": {
+                      "const": "法定主体或所属主体"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "key": {
+                      "const": "founded"
+                    },
+                    "label": {
+                      "const": "成立时间"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "key": {
+                      "const": "headquarters"
+                    },
+                    "label": {
+                      "const": "总部"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "key": {
+                      "const": "listing"
+                    },
+                    "label": {
+                      "const": "上市情况"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "key": {
+                      "const": "employees"
+                    },
+                    "label": {
+                      "const": "员工人数"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "key": {
+                      "const": "revenue"
+                    },
+                    "label": {
+                      "const": "营业收入"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "key": {
+                      "const": "international_revenue"
+                    },
+                    "label": {
+                      "const": "国际业务收入"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "key": {
+                      "const": "international_revenue_share"
+                    },
+                    "label": {
+                      "const": "国际收入占比"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "key": {
+                      "const": "international_revenue_growth"
+                    },
+                    "label": {
+                      "const": "国际收入同比"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "key": {
+                      "const": "sales_coverage"
+                    },
+                    "label": {
+                      "const": "销售覆盖国家及地区"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            ]
+          },
+          "global_presence": {
+            "properties": {
+              "office_regions": {
+                "minItems": 6,
+                "maxItems": 6,
+                "prefixItems": [
+                  {
+                    "properties": {
+                      "region": {
+                        "const": "亚洲"
+                      },
+                      "countries": {
+                        "minItems": 1,
+                        "uniqueItems": true
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "region": {
+                        "const": "欧洲"
+                      },
+                      "countries": {
+                        "minItems": 1,
+                        "uniqueItems": true
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "region": {
+                        "const": "非洲"
+                      },
+                      "countries": {
+                        "minItems": 1,
+                        "uniqueItems": true
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "region": {
+                        "const": "北美洲"
+                      },
+                      "countries": {
+                        "minItems": 1,
+                        "uniqueItems": true
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "region": {
+                        "const": "南美洲"
+                      },
+                      "countries": {
+                        "minItems": 1,
+                        "uniqueItems": true
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "region": {
+                        "const": "大洋洲"
+                      },
+                      "countries": {
+                        "minItems": 1,
+                        "uniqueItems": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

@@ -44,7 +44,7 @@ def publishable_profile(research):
             continue
         raise TaskError('invalid_public_metric_value','basic_info.'+metric['key']+'.value',
             '发布基础值仅接受文字、数值、布尔值、简单值列表或 exchange/ticker 上市列表；请将其他结构拆成明确的基础信息项。')
-    return {
+    result = {
         'schema_version':'2.0','artifact_kind':'company_profile','language':research['language'],
         'generated_on':research['generated_on'],'research_as_of':research['research_as_of'],
         'input_context':select(research['input_context'],['name_zh','name_en','industry_level1',
@@ -64,3 +64,8 @@ def publishable_profile(research):
             if source['type'] == 'supplementary' else select(source,['id','title','url','type','report_period','evidence_pages'])
             for source in research['sources']],
     }
+    if 'report_template' in research:
+        result['report_template'] = research['report_template']
+        if research['global_presence'].get('office_count') is None:
+            result['global_presence'].pop('office_count')
+    return result

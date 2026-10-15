@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .errors import TaskError
 from .source_policy import SOURCE_TYPES, SOURCE_PRIORITY, checked_material
+from .report_template import TEMPLATE
 
 FIELDS = {
     "中文简称": "name_zh", "英文简称": "name_en", "一级行业": "industry_level1",
@@ -116,6 +117,7 @@ def task_for_company(company, reference, *, as_of=None, supplementary_material='
         "reference": reference, "research_as_of": cutoff.isoformat(),
         "start_url": start_url(selected["official_website"]),
         "constraints": {
+            "report_template": TEMPLATE,
             "source_types": SOURCE_TYPES.copy(), "source_priority": SOURCE_PRIORITY.copy(),
             "window": {"start": first.isoformat(), "end": cutoff.isoformat()},
             "max_developments": 5, "body_han_min": 800, "body_han_max": 1500,

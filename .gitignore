@@ -25,6 +25,8 @@ dist/
 Thumbs.db
 
 # Generated research and local input materials
+/.runtime-tmp/
+/inputs/
 results/**
 !results/html/
 !results/json/

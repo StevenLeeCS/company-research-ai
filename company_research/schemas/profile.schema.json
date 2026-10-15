@@ -301,7 +301,7 @@
                   "minLength": 1,
                   "pattern": "\\S"
                 },
-                "minItems": 1,
+                "minItems": 0,
                 "uniqueItems": true
               }
             },
@@ -309,7 +309,35 @@
               "text",
               "source_ids"
             ],
-            "additionalProperties": true
+            "additionalProperties": true,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "text": {
+                      "const": "-"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "source_ids": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "source_ids": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
           },
           "minItems": 1
         }
@@ -339,7 +367,7 @@
                   "minLength": 1,
                   "pattern": "\\S"
                 },
-                "minItems": 1,
+                "minItems": 0,
                 "uniqueItems": true
               }
             },
@@ -347,7 +375,35 @@
               "text",
               "source_ids"
             ],
-            "additionalProperties": true
+            "additionalProperties": true,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "text": {
+                      "const": "-"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "source_ids": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "source_ids": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         "classification_note": {
@@ -588,7 +644,7 @@
                   "minLength": 1,
                   "pattern": "\\S"
                 },
-                "minItems": 1,
+                "minItems": 0,
                 "uniqueItems": true
               }
             },
@@ -596,7 +652,35 @@
               "text",
               "source_ids"
             ],
-            "additionalProperties": true
+            "additionalProperties": true,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "text": {
+                      "const": "-"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "source_ids": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "source_ids": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         "office_count": {
@@ -685,7 +769,7 @@
                   "minLength": 1,
                   "pattern": "\\S"
                 },
-                "minItems": 1,
+                "minItems": 0,
                 "uniqueItems": true
               }
             },
@@ -694,7 +778,37 @@
               "countries",
               "source_ids"
             ],
-            "additionalProperties": true
+            "additionalProperties": true,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "countries": {
+                      "const": [
+                        "-"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "countries"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "source_ids": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "source_ids": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         "scope_note": {
@@ -1100,6 +1214,9 @@
         "missing_fields"
       ],
       "additionalProperties": true
+    },
+    "report_template": {
+      "const": "core-v1"
     }
   },
   "required": [
@@ -1123,5 +1240,37 @@
     "quality"
   ],
   "additionalProperties": false,
-  "$schema": "https://json-schema.org/draft/2020-12/schema"
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "report_template": {
+            "const": "core-v1"
+          }
+        },
+        "required": [
+          "report_template"
+        ]
+      },
+      "then": {
+        "properties": {
+          "global_presence": {
+            "properties": {
+              "office_regions": {
+                "items": {
+                  "properties": {
+                    "countries": {
+                      "minItems": 1,
+                      "uniqueItems": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

@@ -1,5 +1,7 @@
 # 公司海外业务研究工具包
 
+当前版本：0.9.0。
+
 在具备联网检索、本地文件读写和 Python 执行能力的 AI 中打开本文件夹，直接说：
 
 > 请阅读 README.md，告诉我如何使用这个工具包。
@@ -90,6 +92,10 @@ python -m company_research prepare-batch --csv companies.csv --prompt-file compa
 
 使用本机 AI 实际搜索、读取和核对，按统一提示词完成研究。复制骨架到行 result 指定的 research-result.json 后填写；task_id、input_context、reference、research_as_of、动态窗口保持任务提供的值。generated_on 为实际整理日。骨架不是完成的资料，不能直接交付。
 
+按研究提示词先检查本公司适用的关键入口，再补查具体缺口。用 quality.notes 简记入口检查结果和来源 ID，重要缺口写入 missing_fields，访问失败可写入 source_failures，不附存补充资料原文。满足提示词的研究结束条件后再生成并自检，不以来源数、产品条目数或结构校验通过判断资料是否齐全。同批可复用的是规则，不是其它公司的事实或覆盖检查；正文 800–1500 汉字为软目标，以重要内容表达完整为准。
+
+新批次使用固定模板 core-v1：保留骨架的 10 个基本信息核心项及固定六洲办公地清单，组成 11 个核心查询项。逐项查询、回应，查后仍无法确认的必填业务内容用字符串 "-"，在 quality.missing_fields 说明具体原因并保持 partial，不造数值或引用。不能把未查询填成 -，原始骨架也不能直接导出。固定 key、label、顺序及 report_template 标识不改写；扩展指标追加在后，具体清单与缺失路径见统一研究提示词。旧批次继续使用其冻结的任务及模板，不改写历史公开报告。
+
 研究对象、法定主体、品牌、产品系列、品类、行业和服务需区分。行业按品牌实际业务记录一级与二级对应关系；产品按用途及形态分类，不能把系列或技术平台自动当作独立品牌。海外业务须有实际国际/地区资料支持；出海计划保持计划性质。
 
 结构以研究 Schema 为准，关键填写规则如下：
@@ -98,13 +104,14 @@ python -m company_research prepare-batch --csv companies.csv --prompt-file compa
 - sources 需要唯一 id、title、type、实际 accessed_on。网络资料使用真实 HTTP(S) URL，可选 official、official_news、official_report、regulatory、media、industry、encyclopedia、other；报告页码用 evidence_pages 正整数数组。来源身份及事实支持由 AI 实际核对。
 - 研究截至日限制事实及发布信息。generated_on、accessed_on 填真实整理和读取日，可晚于历史截至日，但不能晚于实际当天。
 - 用户补充资料仅在实际使用时以 type=supplementary、title=补充资料、url=null 标注，并通过 source_ids 引用。未提供材料不能引用。公开资料、导出研究记录和失败诊断不附存补充原文、摘录或附件路径；给 AI 的 task.json 属于研究输入，可以含原文。
-- basic_info 每项至少 key、label、value、source_ids。已知数字保留 unit、as_of 或 period、scope 和必要 operator；未知 value 可为 null，公开时省略。其它未知可选字段如果不允许 null 则省略，不统一删除空值。value 使用简单值或简单值列表，上市信息可用仅含 exchange、ticker 的对象列表。
+- basic_info 每项至少 key、label、value、source_ids。已知数字保留 unit、实际披露的 as_of 或 period、必要的 scope 和 operator。label 只写指标名，display 只写数值、单位及“约、超过”等限定；页面自动展示时间及口径，不在名称、主值括号中重复。scope 简短保留影响理解的范围差异，不逐项重复已明确的公司主体及通用口径。未知项用 value="-"、source_ids=[]，display 省略或为 "-"，不附单位、时间、运算符或口径。已知值保留数字等原类型；上市信息可用仅含 exchange、ticker 的对象列表。可选的未知时间、URL 等省略，任务日期、ID 等技术字段不能用 - 占位。
 - 概览、业务及布局 paragraphs 使用 {text,source_ids}。business 包含 paragraphs、brands、services。品牌含 name、industries:[{level1,level2}]、description、source_ids、products、services；产品含 category、series、representative_products、description、source_ids；服务含 name、description、source_ids。官网字段可在有证据时填写。
-- global_presence.office_regions 为 {region,countries,source_ids}，office_count 未核实为 null。市场销售、办公室、生产地与渠道不可相互替代。
+- global_presence.office_regions 固定六项 {region,countries,source_ids}，顺序为亚洲、欧洲、非洲、北美洲、南美洲、大洋洲。每洲填已核实国家；未知时 countries=["-"]、source_ids=[]，记录缺失原因。国家不跨洲重复，不使用中东、拉美等混合分组；归类约定见研究提示词。office_count 是可选扩展项，未核实时省略。市场销售、办公室、生产地与渠道不可相互替代。
 - 动态至少填写 Schema 要求的日期、依据、精度、摘要、重要性、状态和引用。date_basis 为 event_date、event_month 或 published_at，date_precision 为 day 或 month；事件日未知为 null，只确认月份不补造日期。月份必须完整落入任务窗口，发布日期不能冒充事件日。
 - 含 future_plan 时 status 使用 announced 或 planned；其它允许状态见 Schema。日期冲突可用 reported_event_dates 保存至少两个不同已发生日期及来源。significance、date_note 是内部记录，不写进公开介绍。
 - 相同主体、事实、统计期及口径的冲突按补充资料 > 官网及官网报告 > 其它选择。quality.conflicts 保存 field、description、resolution、source_ids、selected_source_id，简述说法及采用原因，不粘贴原文。不同年份或范围分别保留。
 - 访问失败、缺失和必要取舍放内部质量字段，不写成公开文案；不保存 AI 的内部思考。空服务列表不代表不存在服务，检索失败不代表公司没有业务或动态。
+- 未知段落可用 {text:"-",source_ids:[]}；动态及无法确认的品牌、产品、服务清单保留 [] 并说明缺失或不适用，页面展示 -，不虚构占位实体或事件。已知品牌的产品和服务清单分别检查并回应。
 
 ## 6. 校验导出与修正
 

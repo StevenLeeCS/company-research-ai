@@ -15,6 +15,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from .errors import TaskError
 from .input import parse_date, today_shanghai
 from .source_policy import source_rank, is_placeholder_host
+from .report_template import TEMPLATE, template_issues
 
 
 @lru_cache(maxsize=3)
@@ -51,6 +52,12 @@ def validate_profile(task, profile):
 
     def error(code, path, message):
         errors.append({'code':code,'path':path,'message':message})
+
+    fixed = task['constraints'].get('report_template') == TEMPLATE
+    if profile.get('report_template') != task['constraints'].get('report_template'):
+        error('template_mismatch', 'report_template', '结果模板标识须与本公司任务一致。')
+    if fixed:
+        errors.extend(template_issues(profile))
 
     def dated(value, path, allow_month=False):
         if value is None:
@@ -164,7 +171,7 @@ def validate_profile(task, profile):
             error('nonfinite_number',path,'数值必须为有限数字。')
     walk(profile)
     for i,item in enumerate(profile['basic_info']):
-        if item['value'] is not None and not item.get('source_ids'):
+        if item['value'] is not None and not (fixed and item['value'] == '-') and not item.get('source_ids'):
             error('missing_evidence',f'basic_info[{i}].source_ids','已知基本信息必须有来源。')
         if item.get('period'):
             pstart=dated(item['period']['start'],f'basic_info[{i}].period.start')

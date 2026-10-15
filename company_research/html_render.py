@@ -7,6 +7,7 @@ from string import Template
 from urllib.parse import urlsplit
 
 from .publication import publishable_profile
+from .report_template import TEMPLATE
 
 TEMPLATE_VERSION = 'company-report'
 
@@ -39,6 +40,8 @@ def _link(url, label, class_name='text-link'):
 
 def _value(item):
     value = item['value']
+    if value == '-':
+        return '-', ''
     if isinstance(value, list):
         display = '；'.join((str(v['exchange']) + ' ' + str(v['ticker'])) if isinstance(v, dict) else str(v) for v in value)
     elif isinstance(value, bool):
@@ -72,6 +75,7 @@ def render_html(profile):
     if profile.get('artifact_kind') != 'company_profile':
         profile = publishable_profile(profile)
     sources = profile['sources']
+    fixed = profile.get('report_template') == TEMPLATE
     numbers = {source['id']: i for i, source in enumerate(sources, 1)}
 
     def citations(ids):
@@ -81,6 +85,8 @@ def render_html(profile):
             f'<a href="#source-{numbers[sid]}" aria-label="来源 {numbers[sid]}">[{numbers[sid]}]</a>' for sid in ids) + '</sup>'
 
     def paragraph(record, field='text'):
+        if record[field] == '-':
+            return '<p>-</p>'
         return '<p>' + _text(record[field]) + citations(record['source_ids']) + '</p>'
 
     def paragraphs(section):
@@ -103,7 +109,7 @@ def render_html(profile):
         metrics.append('<div class="metric"><dt>' + _text(item['label']) + '</dt><dd>' + _text(display)
             + citations(item['source_ids']) + ('<small>' + _text(context) + '</small>' if context else '') + '</dd></div>')
     section(1, 'basic', '基本信息', '<dl class="metric-grid">' + ''.join(metrics) + '</dl>' if metrics else '')
-    section(2, 'overview', '企业概览', '<div class="prose">' + paragraphs('overview') + '</div>' if profile['overview']['paragraphs'] else '')
+    section(2, 'overview', '企业概览', '<div class="prose">' + paragraphs('overview') + '</div>' if profile['overview']['paragraphs'] else ('<p>-</p>' if fixed else ''))
 
     def industries(items):
         grouped = {}
@@ -118,17 +124,20 @@ def render_html(profile):
 
     def service_cards(items):
         return '<div class="card-grid">' + ''.join('<article class="business-card"><h5>' + _text(item['name'])
+            + (citations(item['source_ids']) if item['description'] == '-' else '')
             + '</h5>' + paragraph(item, 'description') + _link(item.get('website'), '服务官网') + '</article>'
             for item in items) + '</div>'
 
     business = ['<div class="prose">' + paragraphs('business') + '</div>'] if profile['business']['paragraphs'] else []
     for brand in profile['business'].get('brands', []):
-        body = '<article class="brand"><div class="brand-heading"><h3>' + _text(brand['name']) + '</h3>' + _link(brand.get('website'), '品牌官网') + '</div>'
+        body = '<article class="brand"><div class="brand-heading"><h3>' + _text(brand['name'])
+        body += (citations(brand['source_ids']) if brand['description'] == '-' else '') + '</h3>' + _link(brand.get('website'), '品牌官网') + '</div>'
         body += industries(brand['industries']) + '<div class="prose">' + paragraph(brand, 'description') + '</div>'
         if brand['products']:
             body += '<h4>主要产品</h4><div class="card-grid">'
             for product in brand['products']:
-                body += '<article class="business-card"><h5>' + _text(product['category']) + '</h5>' + paragraph(product, 'description')
+                body += '<article class="business-card"><h5>' + _text(product['category'])
+                body += (citations(product['source_ids']) if product['description'] == '-' else '') + '</h5>' + paragraph(product, 'description')
                 details = []
                 for key, label in [('series', '主要系列'), ('representative_products', '代表产品')]:
                     if product[key]:
@@ -137,12 +146,16 @@ def render_html(profile):
                     body += '<dl class="product-details">' + ''.join(details) + '</dl>'
                 body += _link(product.get('website'), '产品官网') + '</article>'
             body += '</div>'
+        elif fixed:
+            body += '<h4>主要产品</h4><p>-</p>'
         if brand['services']:
             body += '<h4>主要服务</h4>' + service_cards(brand['services'])
+        elif fixed:
+            body += '<h4>主要服务</h4><p>-</p>'
         business.append(body + '</article>')
     if profile['business'].get('services'):
         business.append('<div class="company-services"><h3>公司服务</h3>' + service_cards(profile['business']['services']) + '</div>')
-    section(3, 'business', '品牌、产品与服务', ''.join(business))
+    section(3, 'business', '品牌、产品与服务', ''.join(business) or ('<p>-</p>' if fixed else ''))
 
     global_body = '<div class="prose">' + paragraphs('global_presence') + '</div>' if profile['global_presence']['paragraphs'] else ''
     offices = profile['global_presence'].get('office_count')
@@ -157,7 +170,7 @@ def render_html(profile):
         global_body += '<h3 class="subheading">主要办公地</h3><div class="region-grid">' + ''.join(
             '<article class="region"><h4>' + _text(region['region']) + '</h4><p>' + _text('、'.join(region['countries']))
             + citations(region['source_ids']) + '</p></article>' for region in regions) + '</div>'
-    section(4, 'global', '海外布局', global_body)
+    section(4, 'global', '海外布局', global_body or ('<p>-</p>' if fixed else ''))
 
     news = []
     for item in sorted(profile['developments']['items'], key=lambda item: item['display_date'], reverse=True):
@@ -171,7 +184,7 @@ def render_html(profile):
             body += '<p>' + _text(future) + citations(item['source_ids']) + '</p>'
         news.append('<article class="news-item"><div class="news-date"><time datetime="' + _text(item['display_date']) + '">'
             + _text(item['display_date']) + '</time>' + label + '</div><div><h3>' + _text(item['title']) + badge + '</h3>' + body + '</div></article>')
-    section(5, 'news', '企业动态', '<div class="news-list">' + ''.join(news) + '</div>' if news else '')
+    section(5, 'news', '企业动态', '<div class="news-list">' + ''.join(news) + '</div>' if news else ('<p>-</p>' if fixed else ''))
 
     source_rows = []
     for i, source in enumerate(sources, 1):

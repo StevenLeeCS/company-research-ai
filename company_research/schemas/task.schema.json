@@ -146,6 +146,9 @@
             "official",
             "other"
           ]
+        },
+        "report_template": {
+          "const": "core-v1"
         }
       },
       "required": [
