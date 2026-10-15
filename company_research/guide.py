@@ -27,13 +27,16 @@ def research_template(task):
 def task_contents(task, *, prompt=None):
     prompt = resource_text('prompts', AGENT_PROMPT) if prompt is None else prompt
     guide = '\n'.join(['# 本公司研究任务', '',
-        '阅读 task.json、research-template.json、research-schema.json 和 publication-schema.json。',
+        '每家公司分别读取 task.json 和 research-template.json，不沿用上一家公司的任务数据。',
+        '首次处理本批次时读取本研究说明和 research-schema.json；同批规则仍在上下文中时可复用，字段有疑问时查相关 Schema 节点。',
+        '换批次、上下文缺失或规则不一致时重新读取；publication-schema.json 仅在相关报错或明确需要时查阅。',
         '以 task.company 为唯一研究对象。按 README.md 的操作流程完成本公司的研究结果。',
-        '结果写到本 task 目录上一级的 research-result.json；不得把公开 JSON 当作研究输入。',
+        '复制本公司 research-template.json 后填写，结果写到本 task 目录上一级的 research-result.json；不得把公开 JSON 当作研究输入。',
         '任务 ID：' + task['task_id'], '研究截至日：' + task['research_as_of'],
         '动态窗口：' + task['constraints']['window']['start'] + ' 至 ' + task['research_as_of'], '',
-        prompt.rstrip(), '', '完成后执行 export-batch，按 errors[].path 修正已有结果再试。',
-        'task_id、input_context、reference、research_as_of 保持任务给定值；骨架不是完成的研究。', ''])
+        prompt.rstrip(), '', '完成事实自检后直接执行 export-batch，无需另加完整预校验。',
+        '读取 errors[] 的 code、path、message，集中局部修正后再次导出；格式错误只查相关字段，事实问题只补查相关资料，不重写全文或重新搜索无关内容。',
+        'task_id、input_context、reference、research_as_of 和动态窗口保持本公司任务给定值；generated_on 为实际整理日，骨架不是完成的研究。', ''])
     dump = lambda obj: json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False) + '\n'
     return {'task.json':dump(task),'research.md':guide,'research-template.json':dump(research_template(task)),
             'research-schema.json':resource_text('schemas','profile.schema.json'),

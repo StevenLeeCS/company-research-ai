@@ -84,7 +84,9 @@ python -m company_research prepare-batch --csv companies.csv --prompt-file compa
 
 ## 5. 实际研究及字段填写
 
-读取 batch.json，按 rows 依序处理 pending 或需要修正的 failed 公司。各行 task、result 相对于批次目录。读取 task 目录的 task.json、research.md、research-template.json、research-schema.json、publication-schema.json。
+读取 batch.json，按 rows 依序处理 pending 或需要修正的 failed 公司。各行 task、result 相对于批次目录。每家公司分别读取 task 目录的 task.json 和 research-template.json，确认本公司的主体、任务固定值及结果路径，不能沿用上一家公司的任务数据。
+
+首次处理本批次时读取 research.md 和 research-schema.json；同批统一研究要求及结构规则已理解且仍在上下文中时可复用，具体字段有疑问时只查相关 Schema 节点。换批次、上下文缺失或发现规则不一致时重新读取。publication-schema.json 保留供程序校验公开格式，出现相关错误或明确需要时再查阅。
 
 使用本机 AI 实际搜索、读取和核对，按统一提示词完成研究。复制骨架到行 result 指定的 research-result.json 后填写；task_id、input_context、reference、research_as_of、动态窗口保持任务提供的值。generated_on 为实际整理日。骨架不是完成的资料，不能直接交付。
 
@@ -128,7 +130,11 @@ results/日期_批次NN/
 └─ research-prompt.md
 ```
 
-读取 errors[].path，修正已有草稿后再次执行同一导出命令。保留已核实内容与来源，不因格式错误重写全文。failure-NN.json 保留失败时收到的内容及错误；修正后仍保留历史失败记录。若诊断无法写入，明确报告错误并保留原研究文件，不声称所有失败内容均已归档。
+完成原有事实自检后直接执行 export-batch，由程序统一校验并导出，无需另加一次完整预校验。失败时读取 errors[] 的 code、path、message，一轮集中修正当前能定位的问题，再执行同一导出命令。
+
+类型、枚举、必填字段或未知字段错误只查相关 Schema 节点并修正对应字段；来源、日期或任务固定值错误对照本公司任务与已读资料核对。涉及事实或证据支持的问题只补查相关内容，不能补造来源、日期或未知值来通过校验。保留已核实内容与引用，不因格式错误重写全文或重新搜索无关资料；每次修正后仍由程序完整校验。
+
+failure-NN.json 保留失败时收到的内容及错误；修正后仍保留历史失败记录。若诊断无法写入，明确报告错误并保留原研究文件，不声称所有失败内容均已归档。
 
 重复导出同一结果可以直接执行，内容不同的已有输出拒绝覆盖；需修改已发布结果时建立新批次。原输入字节改变时重新准备批次，不改指纹应付校验。路径和输入文件受保护。
 
