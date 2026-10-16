@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from .errors import TaskError
+from .research_process import public_process
 
 
 def select(record, keys):
@@ -27,7 +28,7 @@ def publishable_business(business):
 
 def publishable_profile(research):
     paragraphs=lambda section: [select(p,['text','source_ids']) for p in research[section]['paragraphs']]
-    entity=select(research['entity'],['name_zh','name_en','legal_name_zh','consumer_brand',
+    entity=select(research['entity'],['name_zh','name_en','scope','legal_name_zh','consumer_brand',
         'corporate_website','corporate_website_en','retail_website','parent_website','source_ids'])
     metrics=[select(item,['key','label','value','display','unit','as_of','period','scope',
         'operator','source_ids']) for item in research['basic_info'] if item['value'] is not None]
@@ -45,10 +46,10 @@ def publishable_profile(research):
         raise TaskError('invalid_public_metric_value','basic_info.'+metric['key']+'.value',
             '发布基础值仅接受文字、数值、布尔值、简单值列表或 exchange/ticker 上市列表；请将其他结构拆成明确的基础信息项。')
     result = {
-        'schema_version':'2.0','artifact_kind':'company_profile','language':research['language'],
+        'schema_version':'3.0','artifact_kind':'company_profile','language':research['language'],
         'generated_on':research['generated_on'],'research_as_of':research['research_as_of'],
         'input_context':select(research['input_context'],['name_zh','name_en','industry_level1',
-            'industry_level2','official_website','company_type']),
+            'industry_level2','official_website','company_type','logo_url']),
         'entity':entity,
         'basic_info':metrics,
         'overview':{'paragraphs':paragraphs('overview')},
@@ -58,14 +59,14 @@ def publishable_profile(research):
                 if research['global_presence'].get('office_count') else None,
             'office_regions':[select(item,['region','countries','source_ids'])
                 for item in research['global_presence']['office_regions']]},
-        'developments':{'items':[select(item,['id','title','category','display_date','summary','status',
+        'developments':{'window':deepcopy(research['developments']['window']), 'items':[select(item,['id','title','category','display_date','summary','status',
             'future_plan','source_ids']) for item in research['developments']['items']]},
-        'sources':[{'id': source['id'], 'type': 'supplementary', 'title': '补充资料', 'url': None}
-            if source['type'] == 'supplementary' else select(source,['id','title','url','type','report_period','evidence_pages'])
+        'sources':[dict(select(source, ['id','type','accessed_on','published_at']), title='补充资料', url=None)
+            if source['type'] == 'supplementary' else select(source,['id','title','url','type','accessed_on','published_at','report_period','evidence_pages'])
             for source in research['sources']],
     }
-    if 'report_template' in research:
-        result['report_template'] = research['report_template']
-        if research['global_presence'].get('office_count') is None:
-            result['global_presence'].pop('office_count')
+    result['report_template'] = research['report_template']
+    result['research_process'] = public_process(research['research_process'], research['sources'])
+    if research['global_presence'].get('office_count') is None:
+        result['global_presence'].pop('office_count')
     return result

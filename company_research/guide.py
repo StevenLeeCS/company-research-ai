@@ -5,6 +5,7 @@ import json
 
 from .input import today_shanghai
 from .report_template import TEMPLATE, CORE_METRICS, CONTINENTS
+from .research_process import process_template
 
 AGENT_PROMPT = 'research.md'
 
@@ -14,7 +15,7 @@ def resource_text(directory, name):
 
 
 def research_template(task):
-    result = {'schema_version':'0.1','task_id':task['task_id'],'artifact_kind':'ai_research_result',
+    result = {'schema_version':'0.2','task_id':task['task_id'],'artifact_kind':'ai_research_result',
             'production_method':'upstream_ai_research','generated_on':today_shanghai(),
             'research_as_of':task['research_as_of'],'language':'zh-CN','status':'partial',
             'input_context':deepcopy(task['company']),'reference':deepcopy(task['reference']),
@@ -22,16 +23,15 @@ def research_template(task):
             'basic_info':[],'overview':{'paragraphs':[]},'business':{'paragraphs':[],'brands':[],'services':[]},
             'global_presence':{'paragraphs':[],'office_count':None,'office_regions':[]},
             'developments':{'window':dict(task['constraints']['window'],max_items=5),'items':[]},
-            'sources':[],'quality':{'missing_fields':[],'conflicts':[]}}
-    if task['constraints'].get('report_template') == TEMPLATE:
-        result['report_template'] = TEMPLATE
-        result['basic_info'] = [{'key': key, 'label': label, 'value': '-', 'source_ids': []}
+            'sources':[],'quality':{'missing_fields':[],'conflicts':[]},
+            'research_process': process_template(), 'report_template': TEMPLATE}
+    result['basic_info'] = [{'key': key, 'label': label, 'value': '-', 'source_ids': []}
                                 for key, label in CORE_METRICS]
-        for section in ('overview', 'business', 'global_presence'):
-            result[section]['paragraphs'] = [{'text': '-', 'source_ids': []}]
-        result['global_presence']['office_regions'] = [
+    for section in ('overview', 'business', 'global_presence'):
+        result[section]['paragraphs'] = [{'text': '-', 'source_ids': []}]
+    result['global_presence']['office_regions'] = [
             {'region': region, 'countries': ['-'], 'source_ids': []} for region in CONTINENTS]
-        result['global_presence'].pop('office_count')
+    result['global_presence'].pop('office_count')
     return result
 
 
@@ -43,6 +43,7 @@ def task_contents(task, *, prompt=None):
         '换批次、上下文缺失或规则不一致时重新读取；publication-schema.json 仅在相关报错或明确需要时查阅。',
         '以 task.company 为唯一研究对象。按 README.md 的操作流程完成本公司的研究结果。',
         '同批只复用规则；每家公司仍按下文检查关键入口、补查重要缺口，并在现有 quality 字段简记实际结果。',
+        '表头直接保留 input_context 的中英文名、分类和 Logo URL；阅读时同步填写 research_process，公开 JSON 和 HTML 使用同一份过程数据，不另写 Markdown。',
         '保留骨架中的核心项、六洲及模板标识；逐项查询后，无法确认的业务内容用字符串 -，填写缺失原因且不造引用。',
         '复制本公司 research-template.json 后填写，结果写到本 task 目录上一级的 research-result.json；不得把公开 JSON 当作研究输入。',
         '任务 ID：' + task['task_id'], '研究截至日：' + task['research_as_of'],

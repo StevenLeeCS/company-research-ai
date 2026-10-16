@@ -4,6 +4,7 @@ import json
 from copy import deepcopy
 from importlib.resources import files
 from jsonschema import Draft202012Validator
+from .research_process import supplementary_note
 
 SOURCE_TYPES = ['official', 'official_news', 'official_report', 'encyclopedia',
                 'supplementary', 'regulatory', 'media', 'industry', 'other']
@@ -92,6 +93,49 @@ def result_sanitizer(material=''):
             return json.dumps(cleaned,ensure_ascii=False) if cleaned != decoded else redact(value)
         return value
 
+    def process_metadata(value, sources):
+        # Failure snapshots also contain malformed drafts. Protect known private
+        # cards without repairing their invalid container or identifier shapes.
+        private = []
+
+        def collect(item):
+            if isinstance(item, dict):
+                if item.get('type') == 'supplementary' and 'id' in item:
+                    private.append(item['id'])
+                for child in item.values():
+                    collect(child)
+            elif isinstance(item, list):
+                for child in item:
+                    collect(child)
+            elif isinstance(item, str):
+                try:
+                    decoded = json.loads(item)
+                except ValueError:
+                    return
+                if isinstance(decoded, (dict, list)):
+                    collect(decoded)
+
+        def protect(item):
+            if isinstance(item, dict):
+                if 'source_id' in item and item['source_id'] in private:
+                    return supplementary_note(item['source_id'])
+                return {key: protect(child) for key, child in item.items()}
+            if isinstance(item, list):
+                return [protect(child) for child in item]
+            if isinstance(item, str):
+                try:
+                    decoded = json.loads(item)
+                except ValueError:
+                    return item
+                if isinstance(decoded, (dict, list)):
+                    cleaned = protect(decoded)
+                    if cleaned != decoded:
+                        return json.dumps(cleaned, ensure_ascii=False)
+            return item
+
+        collect(sources)
+        return protect(metadata(value))
+
     def raw_result(value):
         if not isinstance(value,str):
             return metadata(value)
@@ -123,6 +167,8 @@ def result_sanitizer(material=''):
                     result[key] = '[补充资料原文未保存]'
                 elif key == 'model_content':
                     result[key] = raw_result(item)
+                elif key == 'research_process':
+                    result[key] = process_metadata(item, value.get('sources'))
                 elif key == 'quality' or key not in properties:
                     result[key] = metadata(item)
                 elif key == 'value' and value.get('key') == 'listing' and isinstance(item,list):
@@ -136,7 +182,7 @@ def result_sanitizer(material=''):
             return [typed(item,definition.get('items',{})) for item in value]
         return value if Draft202012Validator(definition).is_valid(value) else metadata(value)
 
-    return lambda value: typed(value,schema)
+    return lambda value: typed(value, schema)
 
 
 def research_record(profile):

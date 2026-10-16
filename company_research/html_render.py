@@ -7,7 +7,7 @@ from string import Template
 from urllib.parse import urlsplit
 
 from .publication import publishable_profile
-from .report_template import TEMPLATE
+from .process_render import render_process
 
 TEMPLATE_VERSION = 'company-report'
 
@@ -75,7 +75,6 @@ def render_html(profile):
     if profile.get('artifact_kind') != 'company_profile':
         profile = publishable_profile(profile)
     sources = profile['sources']
-    fixed = profile.get('report_template') == TEMPLATE
     numbers = {source['id']: i for i, source in enumerate(sources, 1)}
 
     def citations(ids):
@@ -109,7 +108,7 @@ def render_html(profile):
         metrics.append('<div class="metric"><dt>' + _text(item['label']) + '</dt><dd>' + _text(display)
             + citations(item['source_ids']) + ('<small>' + _text(context) + '</small>' if context else '') + '</dd></div>')
     section(1, 'basic', '基本信息', '<dl class="metric-grid">' + ''.join(metrics) + '</dl>' if metrics else '')
-    section(2, 'overview', '企业概览', '<div class="prose">' + paragraphs('overview') + '</div>' if profile['overview']['paragraphs'] else ('<p>-</p>' if fixed else ''))
+    section(2, 'overview', '企业概览', '<div class="prose">' + paragraphs('overview') + '</div>' if profile['overview']['paragraphs'] else '<p>-</p>')
 
     def industries(items):
         grouped = {}
@@ -146,16 +145,16 @@ def render_html(profile):
                     body += '<dl class="product-details">' + ''.join(details) + '</dl>'
                 body += _link(product.get('website'), '产品官网') + '</article>'
             body += '</div>'
-        elif fixed:
+        else:
             body += '<h4>主要产品</h4><p>-</p>'
         if brand['services']:
             body += '<h4>主要服务</h4>' + service_cards(brand['services'])
-        elif fixed:
+        else:
             body += '<h4>主要服务</h4><p>-</p>'
         business.append(body + '</article>')
     if profile['business'].get('services'):
         business.append('<div class="company-services"><h3>公司服务</h3>' + service_cards(profile['business']['services']) + '</div>')
-    section(3, 'business', '品牌、产品与服务', ''.join(business) or ('<p>-</p>' if fixed else ''))
+    section(3, 'business', '品牌、产品与服务', ''.join(business) or '<p>-</p>')
 
     global_body = '<div class="prose">' + paragraphs('global_presence') + '</div>' if profile['global_presence']['paragraphs'] else ''
     offices = profile['global_presence'].get('office_count')
@@ -170,7 +169,7 @@ def render_html(profile):
         global_body += '<h3 class="subheading">主要办公地</h3><div class="region-grid">' + ''.join(
             '<article class="region"><h4>' + _text(region['region']) + '</h4><p>' + _text('、'.join(region['countries']))
             + citations(region['source_ids']) + '</p></article>' for region in regions) + '</div>'
-    section(4, 'global', '海外布局', global_body or ('<p>-</p>' if fixed else ''))
+    section(4, 'global', '海外布局', global_body or '<p>-</p>')
 
     news = []
     for item in sorted(profile['developments']['items'], key=lambda item: item['display_date'], reverse=True):
@@ -184,7 +183,7 @@ def render_html(profile):
             body += '<p>' + _text(future) + citations(item['source_ids']) + '</p>'
         news.append('<article class="news-item"><div class="news-date"><time datetime="' + _text(item['display_date']) + '">'
             + _text(item['display_date']) + '</time>' + label + '</div><div><h3>' + _text(item['title']) + badge + '</h3>' + body + '</div></article>')
-    section(5, 'news', '企业动态', '<div class="news-list">' + ''.join(news) + '</div>' if news else ('<p>-</p>' if fixed else ''))
+    section(5, 'news', '企业动态', '<div class="news-list">' + ''.join(news) + '</div>' if news else '<p>-</p>')
 
     source_rows = []
     for i, source in enumerate(sources, 1):
@@ -200,9 +199,21 @@ def render_html(profile):
     source_body = '<section class="sources-section" id="sources" aria-labelledby="heading-sources"><h2 id="heading-sources">资料来源</h2><ol class="source-list">' + ''.join(source_rows) + '</ol></section>'
 
     entity = profile['entity']
-    name = entity['name_zh'] or entity.get('name_en') or ''
+    identity = profile['input_context']
+    def header_text(key):
+        value = identity[key]
+        return value if value.strip() else '-'
+
+    name = next((identity[key] for key in ('name_zh', 'name_en') if identity[key].strip()), '-')
     legal = entity.get('legal_name_zh')
-    hero = '<h1>' + _text(name) + '</h1>'
+    logo = _url(identity['logo_url'])
+    image = ('<img class="company-logo" src="' + _text(logo) + '" alt="' + _text(name + ' Logo')
+             + '" referrerpolicy="no-referrer" onerror="this.hidden=true">') if logo else ''
+    hero = '<div class="company-identity">' + image + '<div><h1>' + _text(header_text('name_zh')) + '</h1>'
+    hero += '<p class="english-name"><span>英文名</span>' + _text(header_text('name_en')) + '</p></div></div>'
+    hero += '<dl class="company-classification">' + ''.join('<div><dt>' + label + '</dt><dd>'
+        + _text(header_text(key)) + '</dd></div>' for key, label in (
+            ('company_type', '大类'), ('industry_level1', '一级分类'), ('industry_level2', '二级分类'))) + '</dl>'
     if legal and legal != name:
         hero += '<p class="legal-name">' + _text(legal) + citations(entity['source_ids']) + '</p>'
     else:
@@ -216,11 +227,14 @@ def render_html(profile):
         structured['legalName'] = legal
     if _url(website):
         structured['url'] = website
+    if logo:
+        structured['logo'] = logo
     structured_json = json.dumps(structured, ensure_ascii=False).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
     package = files('company_research').joinpath('assets')
     template = Template(package.joinpath('profile.html').read_text(encoding='utf-8'))
     return template.substitute(title=_text(name + '｜企业百科'), description=_text(description),
         css=package.joinpath('profile.css').read_text(encoding='utf-8'), hero=hero,
-        navigation=''.join(f'<a href="#{identifier}">{title}</a>' for identifier, title, _ in sections) + '<a href="#sources">资料来源</a>',
+        navigation=''.join(f'<a href="#{identifier}">{title}</a>' for identifier, title, _ in sections) + '<a href="#sources">资料来源</a><a href="#research-process">调研过程</a>',
         sections=''.join(body for _, _, body in sections), sources=source_body,
+        research_process=render_process(profile, _text, _link, citations),
         date=_text(profile['research_as_of']), structured_data=structured_json, template_version=TEMPLATE_VERSION)

@@ -15,7 +15,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 from .errors import TaskError
 from .input import parse_date, today_shanghai
 from .source_policy import source_rank, is_placeholder_host
-from .report_template import TEMPLATE, template_issues
+from .report_template import template_issues
+from .research_process import process_issues
 
 
 @lru_cache(maxsize=3)
@@ -53,11 +54,10 @@ def validate_profile(task, profile):
     def error(code, path, message):
         errors.append({'code':code,'path':path,'message':message})
 
-    fixed = task['constraints'].get('report_template') == TEMPLATE
     if profile.get('report_template') != task['constraints'].get('report_template'):
         error('template_mismatch', 'report_template', '结果模板标识须与本公司任务一致。')
-    if fixed:
-        errors.extend(template_issues(profile))
+    errors.extend(template_issues(profile))
+    errors.extend(process_issues(profile))
 
     def dated(value, path, allow_month=False):
         if value is None:
@@ -85,7 +85,7 @@ def validate_profile(task, profile):
     if profile['task_id'] != task['task_id']:
         error('task_mismatch','task_id','研究结果不属于当前任务。')
     if profile['input_context'] != task['company']:
-        error('input_changed','input_context','六个原始公司字段必须原样保留。')
+        error('input_changed','input_context','原始公司信息及 Logo URL 必须原样保留。')
     if profile['reference'] != task['reference']:
         error('reference_mismatch','reference','输入文件关联与任务不一致。')
     if profile['research_as_of'] != task['research_as_of']:
@@ -157,11 +157,11 @@ def validate_profile(task, profile):
                         for ref in refs:
                             if ref not in sources:
                                 error('unknown_source',field,'引用的来源 ID 不存在：'+ref)
-                elif key in ('as_of','observed_on','statement_date','accessed_on','published_at','generated_on','research_as_of','event_date'):
+                elif key in ('as_of','observed_on','statement_date','accessed_on','attempted_on','published_at','generated_on','research_as_of','event_date'):
                     parsed=dated(item,field,allow_month=key=='event_date')
-                    limit = operation_day if key in ('generated_on','accessed_on') else cutoff
+                    limit = operation_day if key in ('generated_on','accessed_on','attempted_on') else cutoff
                     if parsed and parsed>limit:
-                        error('future_date',field,'操作日期晚于当天。' if key in ('generated_on','accessed_on') else '事实／事件日期晚于研究截止日。')
+                        error('future_date',field,'操作日期晚于当天。' if key in ('generated_on','accessed_on','attempted_on') else '事实／事件日期晚于研究截止日。')
                 else:
                     walk(item,field)
         elif isinstance(value,list):
@@ -171,7 +171,7 @@ def validate_profile(task, profile):
             error('nonfinite_number',path,'数值必须为有限数字。')
     walk(profile)
     for i,item in enumerate(profile['basic_info']):
-        if item['value'] is not None and not (fixed and item['value'] == '-') and not item.get('source_ids'):
+        if item['value'] is not None and item['value'] != '-' and not item.get('source_ids'):
             error('missing_evidence',f'basic_info[{i}].source_ids','已知基本信息必须有来源。')
         if item.get('period'):
             pstart=dated(item['period']['start'],f'basic_info[{i}].period.start')
@@ -194,6 +194,8 @@ def validate_profile(task, profile):
                 business_website(item,path+f'.{group}[{j}]')
     for i,item in enumerate(profile['business'].get('services',[])):
         business_website(item,f'business.services[{i}]')
+    for i,item in enumerate(profile['research_process']['failed_sources']):
+        http_host(item['url'],f'research_process.failed_sources[{i}].url')
 
     brand_names=set()
     for i,brand in enumerate(profile['business'].get('brands',[])):

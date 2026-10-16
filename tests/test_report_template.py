@@ -37,10 +37,23 @@ def task_fixture():
     )
 
 
+def process_fixture():
+    return {
+        'summary': [{'topic': '主体', 'text': '合成资料用于验证交付流程。', 'source_ids': ['S1']}],
+        'source_notes': [{'source_id': 'S1', 'locator': '补充资料', 'excerpts': [],
+                          'summary': '已采用整理后的合成事实。', 'limitations': '不公开补充原文。'}],
+        'cross_checks': [],
+        'coverage': [{'area': area, 'checked': '检查适用入口。', 'findings': '合成资料范围有限。',
+                      'source_ids': ['S1']} for area in ('basic_info', 'business', 'global_presence', 'developments')],
+        'limitations': [{'topic': '资料范围', 'description': '仅为合成测试数据。', 'source_ids': []}],
+        'failed_sources': [],
+    }
+
+
 def profile_fixture(task):
     paragraph = {'text': '离线合成数据，仅验证程序行为，不是真实公司研究。', 'source_ids': ['S1']}
     return {
-        'schema_version': '0.1', 'report_template': 'core-v1', 'task_id': task['task_id'],
+        'schema_version': '0.2', 'report_template': 'core-v2', 'task_id': task['task_id'],
         'artifact_kind': 'ai_research_result', 'production_method': 'upstream_ai_research',
         'generated_on': today_shanghai(), 'research_as_of': task['research_as_of'],
         'language': 'zh-CN', 'status': 'partial', 'input_context': task['company'],
@@ -60,6 +73,7 @@ def profile_fixture(task):
         'developments': {'window': dict(task['constraints']['window'], max_items=5), 'items': []},
         'sources': [{'id': 'S1', 'type': 'supplementary', 'title': '补充资料',
                      'url': None, 'accessed_on': today_shanghai()}],
+        'research_process': process_fixture(),
         'quality': {'missing_fields': [
             {'path': 'business', 'reason': '离线测试未提供品牌及服务资料。'},
             {'path': 'developments', 'reason': '离线测试未提供动态。'},
@@ -179,8 +193,8 @@ class RequiredReportTests(unittest.TestCase):
 
     def test_template_marker_and_core_labels_cannot_be_changed_to_bypass_checks(self):
         self.profile.pop('report_template')
-        self.assertIn('template_mismatch', self.codes())
-        self.profile['report_template'] = 'core-v1'
+        self.assertFalse(validate_profile(self.task, self.profile)['ok'])
+        self.profile['report_template'] = 'core-v2'
         self.profile['basic_info'][5]['label'] = '营业收入（2025全年）'
         self.assertIn('core_metric_label', self.codes())
 
@@ -232,26 +246,10 @@ class RequiredReportTests(unittest.TestCase):
         self.assertIn('id="news"', html)
         self.assertNotIn('datetime="-"', html)
 
-    def test_legacy_task_does_not_acquire_new_required_fields(self):
-        self.task['constraints'].pop('report_template', None)
-        self.profile.pop('report_template')
-        self.profile['basic_info'] = []
-        self.profile['global_presence']['office_regions'] = []
-        self.profile['quality']['missing_fields'].append({'path': 'basic_info', 'reason': '旧任务缺失资料。'})
-        self.assertTrue(validate_profile(self.task, self.profile)['ok'])
-
-    def test_legacy_office_rows_keep_previously_accepted_shapes(self):
-        self.task['constraints'].pop('report_template', None)
-        self.profile.pop('report_template')
-        self.profile['global_presence']['office_regions'] = [
-            {'region': 'Europe', 'countries': [], 'source_ids': ['S1']},
-            {'region': 'Asia', 'countries': ['China', 'China'], 'source_ids': ['S1']},
-        ]
-        report = validate_profile(self.task, self.profile)
-        self.assertTrue(report['ok'], report['errors'])
-        public = publishable_profile(self.profile)
-        self.assertEqual(schema_issues('publication', public), [])
-        self.assertEqual(public['global_presence']['office_regions'][0]['countries'], [])
+    def test_old_task_and_template_are_rejected(self):
+        self.task['schema_version'] = '0.1'
+        self.task['constraints']['report_template'] = 'core-v1'
+        self.assertFalse(validate_profile(self.task, self.profile)['ok'])
 
     def test_known_business_names_keep_evidence_when_description_is_missing(self):
         self.profile['business']['brands'] = [{
@@ -292,7 +290,7 @@ class RequiredReportTests(unittest.TestCase):
             manifest = json.loads(manifest_path.read_text('utf-8'))
             row = manifest['rows'][0]
             task = json.loads((manifest_path.parent / row['task']).read_text('utf-8'))
-            self.assertEqual(task['constraints'].get('report_template'), 'core-v1')
+            self.assertEqual(task['constraints'].get('report_template'), 'core-v2')
             profile = profile_fixture(task)
             missing_metric(profile, 'revenue')
             result = manifest_path.parent / row['result']

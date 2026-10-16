@@ -1,0 +1,59 @@
+"""Public evidence records, distinct from private quality notes and reasoning."""
+from copy import deepcopy
+
+
+COVERAGE_AREAS = ('basic_info', 'business', 'global_presence', 'developments')
+
+
+def process_template():
+    return {'summary': [], 'source_notes': [], 'cross_checks': [],
+            'coverage': [], 'limitations': [], 'failed_sources': []}
+
+
+def supplementary_note(source_id):
+    return {'source_id': source_id, 'locator': '补充资料', 'excerpts': [],
+            'summary': '使用用户提供的补充资料，仅保留整理后的事实引用。',
+            'limitations': '不公开原文、摘录及附件路径。'}
+
+
+def public_process(value, sources):
+    """Export an explicit set of public fields; never expose supplied originals."""
+    fields = {
+        'summary': ('topic', 'text', 'source_ids'),
+        'source_notes': ('source_id', 'locator', 'excerpts', 'excerpt_note', 'summary', 'limitations'),
+        'cross_checks': ('topic', 'description', 'resolution', 'source_ids'),
+        'coverage': ('area', 'checked', 'findings', 'source_ids'),
+        'limitations': ('topic', 'description', 'source_ids'),
+        'failed_sources': ('url', 'attempted_on', 'reason', 'handling'),
+    }
+    result = {name: [{key: deepcopy(row[key]) for key in keys if key in row}
+                     for row in value[name]] for name, keys in fields.items()}
+    private = {s['id'] for s in sources if s['type'] == 'supplementary'}
+    for i, note in enumerate(result['source_notes']):
+        if note['source_id'] in private:
+            result['source_notes'][i] = supplementary_note(note['source_id'])
+    return result
+
+
+def process_issues(profile):
+    process = profile['research_process']
+    sources = {s['id']: s for s in profile['sources']}
+    errors, seen = [], set()
+
+    def error(code, path, message):
+        errors.append({'code': code, 'path': 'research_process.' + path, 'message': message})
+
+    for i, note in enumerate(process['source_notes']):
+        path = f'source_notes[{i}]'
+        sid = note['source_id']
+        if sid in seen:
+            error('duplicate_process_source', path + '.source_id', '同一来源只保留一张资料卡。')
+        seen.add(sid)
+        if sid in sources and sources[sid]['type'] != 'supplementary':
+            if not note['excerpts'] and not note.get('excerpt_note', '').strip():
+                error('missing_excerpt_reason', path + '.excerpts', '保留原文短摘录；无可用摘录时填写 excerpt_note 说明原因。')
+    for sid in sources.keys() - seen:
+        error('missing_process_source', 'source_notes', '已读来源缺少资料卡：' + sid)
+    if sorted(row['area'] for row in process['coverage']) != sorted(COVERAGE_AREAS):
+        error('process_coverage', 'coverage', '分别回应基本经营、品牌产品服务、海外布局和动态四类入口。')
+    return errors

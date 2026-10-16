@@ -11,7 +11,11 @@ MAX_CSV_BYTES = 5 * 1024 * 1024
 MAX_CSV_ROWS = 1000
 csv.field_size_limit(MAX_CSV_BYTES)
 ALIASES = {**FIELDS, **{key: key for key in FIELDS.values()},
-           '公司名称': 'name_zh', '官网': 'official_website', '公司类型': 'company_type',
+           '公司名称': 'name_zh', '中文名': 'name_zh', '英文名': 'name_en', '英文名称': 'name_en',
+           '官网': 'official_website', '公司类型': 'company_type',
+           '一级分类': 'industry_level1', '二级分类': 'industry_level2',
+           'Logo': 'logo_url', 'logo': 'logo_url', 'LOGO': 'logo_url',
+           'Logo链接': 'logo_url', 'Logo地址': 'logo_url',
            '补充资料': 'supplementary_material', 'supplementary_material': 'supplementary_material'}
 
 

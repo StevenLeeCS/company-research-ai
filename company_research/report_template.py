@@ -1,6 +1,6 @@
 """Fixed response slots; missing research is explicit rather than silently omitted."""
 
-TEMPLATE = 'core-v1'
+TEMPLATE = 'core-v2'
 CORE_METRICS = (
     ('legal_name', '法定主体或所属主体'), ('founded', '成立时间'),
     ('headquarters', '总部'), ('listing', '上市情况'),

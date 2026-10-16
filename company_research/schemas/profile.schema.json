@@ -2,7 +2,7 @@
   "type": "object",
   "properties": {
     "schema_version": {
-      "const": "0.1"
+      "const": "0.2"
     },
     "task_id": {
       "type": "string",
@@ -51,6 +51,18 @@
         },
         "company_type": {
           "type": "string"
+        },
+        "logo_url": {
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://[^\\s/@?#]+(?:[/?#][^\\s]*)?$"
+            }
+          ]
         }
       },
       "required": [
@@ -59,7 +71,8 @@
         "industry_level1",
         "industry_level2",
         "official_website",
-        "company_type"
+        "company_type",
+        "logo_url"
       ],
       "additionalProperties": false
     },
@@ -747,68 +760,12 @@
         "office_regions": {
           "type": "array",
           "items": {
-            "type": "object",
             "properties": {
-              "region": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S"
-              },
               "countries": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1,
-                  "pattern": "\\S"
-                }
-              },
-              "source_ids": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1,
-                  "pattern": "\\S"
-                },
-                "minItems": 0,
+                "minItems": 1,
                 "uniqueItems": true
               }
-            },
-            "required": [
-              "region",
-              "countries",
-              "source_ids"
-            ],
-            "additionalProperties": true,
-            "allOf": [
-              {
-                "if": {
-                  "properties": {
-                    "countries": {
-                      "const": [
-                        "-"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "countries"
-                  ]
-                },
-                "then": {
-                  "properties": {
-                    "source_ids": {
-                      "maxItems": 0
-                    }
-                  }
-                },
-                "else": {
-                  "properties": {
-                    "source_ids": {
-                      "minItems": 1
-                    }
-                  }
-                }
-              }
-            ]
+            }
           }
         },
         "scope_note": {
@@ -1216,7 +1173,323 @@
       "additionalProperties": true
     },
     "report_template": {
-      "const": "core-v1"
+      "const": "core-v2"
+    },
+    "research_process": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "not": {
+                    "const": "-"
+                  }
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              }
+            },
+            "required": [
+              "topic",
+              "text",
+              "source_ids"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "source_notes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "locator": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "excerpts": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "not": {
+                    "const": "-"
+                  }
+                }
+              },
+              "excerpt_note": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "limitations": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              }
+            },
+            "required": [
+              "source_id",
+              "locator",
+              "excerpts",
+              "summary",
+              "limitations"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "cross_checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "resolution": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "not": {
+                    "const": "-"
+                  }
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              }
+            },
+            "required": [
+              "topic",
+              "description",
+              "resolution",
+              "source_ids"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "area": {
+                "enum": [
+                  "basic_info",
+                  "business",
+                  "global_presence",
+                  "developments"
+                ]
+              },
+              "checked": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "findings": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "not": {
+                    "const": "-"
+                  }
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "area",
+              "checked",
+              "findings",
+              "source_ids"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "not": {
+                    "const": "-"
+                  }
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "topic",
+              "description",
+              "source_ids"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "failed_sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https?://[^\\s/@?#]+(?:[/?#][^\\s]*)?$"
+              },
+              "attempted_on": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "handling": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              }
+            },
+            "required": [
+              "url",
+              "attempted_on",
+              "reason",
+              "handling"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "summary",
+        "source_notes",
+        "cross_checks",
+        "coverage",
+        "limitations",
+        "failed_sources"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -1237,40 +1510,10 @@
     "global_presence",
     "developments",
     "sources",
-    "quality"
+    "quality",
+    "report_template",
+    "research_process"
   ],
   "additionalProperties": false,
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "report_template": {
-            "const": "core-v1"
-          }
-        },
-        "required": [
-          "report_template"
-        ]
-      },
-      "then": {
-        "properties": {
-          "global_presence": {
-            "properties": {
-              "office_regions": {
-                "items": {
-                  "properties": {
-                    "countries": {
-                      "minItems": 1,
-                      "uniqueItems": true
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  ]
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
 }

@@ -17,7 +17,28 @@
 <div class="company-hero">$hero</div>
 $sections
 $sources
+$research_process
 </main>
 <footer class="site-footer"><div class="container">资料截至 $date</div></footer>
+<script>
+function revealTarget(hash = location.hash) {
+  let id;
+  try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
+  const target = document.getElementById(id);
+  if (!target) return;
+  let node = target;
+  while (node) {
+    if (node.tagName === 'DETAILS') node.open = true;
+    node = node.parentElement;
+  }
+  target.scrollIntoView();
+}
+window.addEventListener('hashchange', () => revealTarget());
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link) revealTarget(link.hash);
+});
+if (location.hash) revealTarget();
+</script>
 </body>
 </html>

@@ -16,6 +16,7 @@ from .report_template import TEMPLATE
 FIELDS = {
     "中文简称": "name_zh", "英文简称": "name_en", "一级行业": "industry_level1",
     "二级行业": "industry_level2", "官方网站": "official_website", "大类": "company_type",
+    "Logo URL": "logo_url",
 }
 
 
@@ -77,12 +78,23 @@ def today_shanghai():
 
 def normalize_company(value):
     if not isinstance(value, dict) or set(value) - set(FIELDS.values()):
-        raise TaskError("invalid_company", "company", "仅接受六个公司研究字段，不接受备注或额外键。")
+        raise TaskError("invalid_company", "company", "仅接受公司名称、官网、分类和 Logo URL，不接受备注或额外键。")
     result = {key: value.get(key, "") for key in FIELDS.values()}
     if any(not isinstance(v, str) for v in result.values()):
         raise TaskError("invalid_company", "company", "公司输入字段必须为字符串。")
     if not (result["name_zh"].strip() or result["name_en"].strip()):
         raise TaskError("missing_name", "company", "至少提供一个非空公司名称。")
+    logo = result['logo_url']
+    if logo:
+        try:
+            parts = urlsplit(logo)
+            parts.port
+            if (parts.scheme not in ('http', 'https') or not parts.hostname
+                    or parts.username is not None or parts.password is not None
+                    or any(c.isspace() or ord(c) < 32 for c in logo)):
+                raise ValueError(logo)
+        except ValueError as exc:
+            raise TaskError('invalid_logo', 'logo_url', 'Logo URL 须为空或无登录凭据的 HTTP(S) 图片地址。') from exc
     return result
 
 
@@ -113,7 +125,7 @@ def task_for_company(company, reference, *, as_of=None, supplementary_material='
     first = cutoff.replace(year=cutoff.year - 1,
                            day=min(cutoff.day, calendar.monthrange(cutoff.year - 1, cutoff.month)[1]))
     task = {
-        "schema_version": "0.1", "task_id": str(uuid.uuid4()), "company": selected,
+        "schema_version": "0.2", "task_id": str(uuid.uuid4()), "company": selected,
         "reference": reference, "research_as_of": cutoff.isoformat(),
         "start_url": start_url(selected["official_website"]),
         "constraints": {

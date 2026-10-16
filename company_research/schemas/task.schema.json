@@ -2,7 +2,7 @@
   "type": "object",
   "properties": {
     "schema_version": {
-      "const": "0.1"
+      "const": "0.2"
     },
     "task_id": {
       "type": "string",
@@ -28,6 +28,18 @@
         },
         "company_type": {
           "type": "string"
+        },
+        "logo_url": {
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://[^\\s/@?#]+(?:[/?#][^\\s]*)?$"
+            }
+          ]
         }
       },
       "required": [
@@ -36,7 +48,8 @@
         "industry_level1",
         "industry_level2",
         "official_website",
-        "company_type"
+        "company_type",
+        "logo_url"
       ],
       "additionalProperties": false
     },
@@ -148,7 +161,7 @@
           ]
         },
         "report_template": {
-          "const": "core-v1"
+          "const": "core-v2"
         }
       },
       "required": [
@@ -158,7 +171,8 @@
         "body_han_min",
         "body_han_max",
         "sections",
-        "exclude_remarks"
+        "exclude_remarks",
+        "report_template"
       ],
       "additionalProperties": false
     },
