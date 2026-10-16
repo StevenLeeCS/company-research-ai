@@ -34,7 +34,7 @@ def publish_files(directory, contents, protected, replace=False, *, nested=False
             if target.exists() and not target.is_file():
                 raise TaskError('invalid_output_path',target,'输出位置不是普通文件。')
             if target.exists() and not replace:
-                raise TaskError('output_exists',target,'结果已存在；请换目录或显式使用 --replace-output。')
+                raise TaskError('output_exists',target,'结果已存在；请使用新目录或重新准备批次。')
             if any(same_file(target,other) for other in targets.values()):
                 raise TaskError('aliased_outputs',target,'输出文件不能互为别名。')
             targets[name]=target
