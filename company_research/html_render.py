@@ -214,10 +214,6 @@ def render_html(profile):
     hero += '<dl class="company-classification">' + ''.join('<div><dt>' + label + '</dt><dd>'
         + _text(header_text(key)) + '</dd></div>' for key, label in (
             ('company_type', '大类'), ('industry_level1', '一级分类'), ('industry_level2', '二级分类'))) + '</dl>'
-    if legal and legal != name:
-        hero += '<p class="legal-name">' + _text(legal) + citations(entity['source_ids']) + '</p>'
-    else:
-        hero += '<p class="identity-citations">' + citations(entity['source_ids']) + '</p>'
     website = entity.get('corporate_website') or entity.get('corporate_website_en') or profile['input_context'].get('official_website')
     hero += _link(website, '访问企业官网', 'official-button')
     overview = profile['overview']['paragraphs']

@@ -139,6 +139,23 @@ class ReportProcessTests(unittest.TestCase):
         self.assertIn('英文名', html)
         self.assertIn('一级分类', html)
 
+    def test_user_header_has_no_research_citations_but_body_keeps_evidence(self):
+        for legal_name in (None, '另行核实的法定主体'):
+            with self.subTest(legal_name=legal_name):
+                if legal_name:
+                    self.profile['entity']['legal_name_zh'] = legal_name
+                    self.profile['basic_info'][0]['value'] = legal_name
+                html = render_html(publishable_profile(self.profile))
+                hero = html.split('<div class="company-hero">', 1)[1].split('<section class="profile-section"', 1)[0]
+                self.assertIn('CSV English', hero)
+                self.assertIn('测试大类', hero)
+                self.assertNotIn('class="citations"', hero)
+                if legal_name:
+                    self.assertNotIn(legal_name, hero)
+                    self.assertIn(legal_name, html.split('<section class="profile-section"', 1)[1])
+                self.assertTrue(any(tag == 'a' and attrs.get('href') == '#source-1'
+                                    for tag, attrs in Markup(html).tags))
+
     def test_individual_header_fields_display_dash_for_blank_text(self):
         self.profile['input_context'].update(name_zh='', name_en='English Only')
         html = render_html(publishable_profile(self.profile))
