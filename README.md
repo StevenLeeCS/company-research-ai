@@ -106,6 +106,7 @@ python -m company_research prepare-batch --csv companies.csv --prompt-file compa
 - 用户补充资料仅在实际使用时以 type=supplementary、title=补充资料、url=null 标注，并通过 source_ids 引用。未提供材料不能引用。公开资料、导出研究记录和失败诊断不附存补充原文、摘录或附件路径；给 AI 的 task.json 属于研究输入，可以含原文。
 - basic_info 每项至少 key、label、value、source_ids。已知数字保留 unit、实际披露的 as_of 或 period、必要的 scope 和 operator。label 只写指标名，display 只写数值、单位及“约、超过”等限定；页面自动展示时间及口径，不在名称、主值括号中重复。scope 简短保留影响理解的范围差异，不逐项重复已明确的公司主体及通用口径。未知项用 value="-"、source_ids=[]，display 省略或为 "-"，不附单位、时间、运算符或口径。已知值保留数字等原类型；上市信息可用仅含 exchange、ticker 的对象列表。可选的未知时间、URL 等省略，任务日期、ID 等技术字段不能用 - 占位。
 - 概览、业务及布局 paragraphs 使用 {text,source_ids}。business 包含 paragraphs、brands、services。品牌含 name、industries:[{level1,level2}]、description、source_ids、products、services；产品含 category、series、representative_products、description、source_ids；服务含 name、description、source_ids。官网字段可在有证据时填写。
+- 服务按实际提供方、适用范围及交付内容归属。公司级 services 只放有证据的公司独立服务或跨品牌统一服务，不汇总品牌服务；品牌及产品线服务放在所属品牌下，同一服务和范围只完整介绍一次。不能凭公司官网、“全球”、订阅或收费方式判定归属；具体判断、独立服务与配套支持的边界见统一研究提示词“服务归属与去重”。
 - global_presence.office_regions 固定六项 {region,countries,source_ids}，顺序为亚洲、欧洲、非洲、北美洲、南美洲、大洋洲。每洲填已核实国家；未知时 countries=["-"]、source_ids=[]，记录缺失原因。国家不跨洲重复，不使用中东、拉美等混合分组；归类约定见研究提示词。office_count 是可选扩展项，未核实时省略。市场销售、办公室、生产地与渠道不可相互替代。
 - 动态至少填写 Schema 要求的日期、依据、精度、摘要、重要性、状态和引用。date_basis 为 event_date、event_month 或 published_at，date_precision 为 day 或 month；事件日未知为 null，只确认月份不补造日期。月份必须完整落入任务窗口，发布日期不能冒充事件日。
 - 含 future_plan 时 status 使用 announced 或 planned；其它允许状态见 Schema。日期冲突可用 reported_event_dates 保存至少两个不同已发生日期及来源。significance、date_note 是内部记录，不写进公开介绍。
