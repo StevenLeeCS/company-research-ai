@@ -28,6 +28,43 @@ def read_text(path):
         raise TaskError('read_failed', path, '无法读取 UTF-8 文本文件。', 3) from exc
 
 
+def batch_prompt_path(root, manifest):
+    """Resolve a versioned shared prompt or a legacy batch-local snapshot."""
+    revision = manifest.get('prompt_revision')
+    if not isinstance(revision, str) or not re.fullmatch('[0-9a-f]{64}', revision):
+        raise TaskError('invalid_batch', root / 'batch.json', '提示词版本摘要不合法。')
+    if 'prompt_path' not in manifest:
+        prompt = root / 'research-prompt.md'
+        allowed = root
+    else:
+        expected = f'../_resources/prompts/{revision}.md'
+        if manifest['prompt_path'] != expected:
+            raise TaskError('invalid_batch', root / 'batch.json', '共享提示词引用与版本不一致。')
+        prompt = root / expected
+        allowed = root.parent
+    if not prompt.resolve().is_relative_to(allowed.resolve()):
+        raise TaskError('invalid_batch', prompt, '提示词引用超出允许的保存目录。')
+    return prompt.resolve()
+
+
+def store_shared_prompt(root, manifest, text, protected):
+    prompt = batch_prompt_path(root, manifest)
+    if not prompt.exists():
+        try:
+            publish_files(prompt.parent, {prompt.name: text}, protected)
+        except TaskError as exc:
+            # Another preparation may have published this same revision first.
+            if exc.code != 'output_exists':
+                raise
+    try:
+        content = prompt.read_bytes()
+    except OSError as exc:
+        raise TaskError('invalid_prompt_resource', prompt, '共享提示词无法读取，未覆盖已有内容。') from exc
+    if sha256(content).hexdigest() != manifest['prompt_revision']:
+        raise TaskError('invalid_prompt_resource', prompt, '共享提示词内容与摘要不符，未覆盖已有内容。')
+    return prompt
+
+
 def prepare_batch(source, *, kind, out_dir=None, as_of=None, encoding='utf-8-sig',
                   supplementary_file=None, prompt_file=None):
     source = Path(source).resolve()
@@ -56,7 +93,9 @@ def prepare_batch(source, *, kind, out_dir=None, as_of=None, encoding='utf-8-sig
     if not prompt.strip():
         raise TaskError('invalid_prompt', 'prompt', '统一模板不能为空。')
     reference = {'input_path': str(source), 'sha256': sha256(raw).hexdigest(), 'kind': kind}
-    records, contents = [], {'research-prompt.md': prompt}
+    revision = sha256(prompt.encode('utf-8')).hexdigest()
+    prompt_reference = f'../_resources/prompts/{revision}.md'
+    records, contents = [], {}
     for row in rows:
         number, company = row['record_number'], row['company']
         name = company['name_zh'].strip() or company['name_en'].strip() or '公司'
@@ -78,12 +117,12 @@ def prepare_batch(source, *, kind, out_dir=None, as_of=None, encoding='utf-8-sig
             entry['task'] = f'records/{identifier}/task/task.json'
             entry['task_id'] = task['task_id']
             entry['result'] = f'records/{identifier}/research-result.json'
-            for name, text in task_contents(task, prompt=prompt).items():
+            for name, text in task_contents(task, prompt_path=prompt_reference, prompt_revision=revision).items():
                 contents[f'records/{identifier}/task/{name}'] = text
         records.append(entry)
     manifest = {'schema_version': '1.0', 'artifact_kind': 'company_research_batch',
                 'research_as_of': cutoff.isoformat(), 'source': reference,
-                'prompt_revision': sha256(prompt.encode('utf-8')).hexdigest(),
+                'prompt_revision': revision, 'prompt_path': prompt_reference,
                 'rows': records, 'summary': summary(records)}
     contents['batch.json'] = dumped(manifest)
     # Validate and assemble all input before reserving the output directory.
@@ -106,7 +145,8 @@ def prepare_batch(source, *, kind, out_dir=None, as_of=None, encoding='utf-8-sig
             raise TaskError('output_exists', root, '批次目录已存在，请选择新目录。') from exc
     root = root.resolve()
     protected = [source] + ([prompt_file] if prompt_file else []) + ([supplementary_file] if supplementary_file else [])
-    artifacts = publish_files(root, contents, protected, nested=True)
+    shared_prompt = store_shared_prompt(root, manifest, prompt, protected)
+    artifacts = publish_files(root, contents, protected + [shared_prompt], nested=True)
     for directory in ('json', 'html', 'records'):
         (root / directory).mkdir(exist_ok=True)
     ready = any(row['status'] == 'pending' for row in records)
@@ -114,7 +154,7 @@ def prepare_batch(source, *, kind, out_dir=None, as_of=None, encoding='utf-8-sig
                  'path': f"record[{row['record_number']}]", 'message': row['error']}
                 for row in records if row['status'] in ('duplicate', 'invalid')]
     return {'ok': ready, 'errors': [] if ready else [{'code': 'no_valid_companies', 'path': 'rows', 'message': '没有可研究的有效公司。'}], 'warnings': warnings,
-            'artifacts': {'batch.json': artifacts['batch.json'], 'research-prompt.md': artifacts['research-prompt.md']},
+            'artifacts': {'batch.json': artifacts['batch.json'], 'research-prompt.md': str(shared_prompt)},
             'summary': manifest['summary']}
 
 
@@ -148,10 +188,13 @@ def load_batch(path):
                                   ('result', f"records/{row['id']}/research-result.json")]:
                 if row.get(key) != expected or not (root / expected).resolve().is_relative_to(root):
                     raise TaskError('invalid_batch', path, '任务文件必须位于本公司的批次目录内。')
-    prompt = root / 'research-prompt.md'
-    if (not prompt.resolve().is_relative_to(root)
-            or sha256(prompt.read_bytes()).hexdigest() != manifest.get('prompt_revision')):
-        raise TaskError('invalid_batch', path, '批次统一模板已改变或版本不匹配。')
+    prompt = batch_prompt_path(root, manifest)
+    try:
+        content = prompt.read_bytes()
+    except OSError as exc:
+        raise TaskError('invalid_batch', prompt, '本批次引用的提示词版本无法读取；请恢复对应共享资源。') from exc
+    if sha256(content).hexdigest() != manifest['prompt_revision']:
+        raise TaskError('invalid_batch', prompt, '批次统一模板已改变或版本不匹配。')
     return root, manifest
 
 
@@ -211,7 +254,7 @@ def export_batch(path):
             check['artifacts'] = {name: str(root / relative) for name, relative in names.items()}
             check['artifacts']['validation.json'] = str(root / validation_name)
             contents[validation_name] = dumped(check)
-            protected = [task_path, result_path, task['reference']['input_path'], root / 'batch.json', root / 'research-prompt.md']
+            protected = [task_path, result_path, task['reference']['input_path'], root / 'batch.json', batch_prompt_path(root, manifest)]
             published = publish_unchanged_or_new(root, contents, protected)
             row['artifacts'] = {name: relative for name, relative in names.items()}
             row['artifacts']['validation.json'] = validation_name
@@ -254,7 +297,7 @@ def export_batch(path):
                                'message': '失败记录无法写入，原研究文件仍保留：' + str(diagnostic_error)})
     manifest['summary'] = summary(manifest['rows'])
     # Source and task paths are protected even for the mutable batch progress file.
-    protected = [root / 'research-prompt.md']
+    protected = [batch_prompt_path(root, manifest)]
     protected.extend(root / row[key] for row in manifest['rows'] for key in ('task', 'result') if row.get(key))
     source = manifest.get('source', {}).get('input_path')
     if source:

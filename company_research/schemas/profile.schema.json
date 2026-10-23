@@ -921,6 +921,12 @@
                 "type": "string",
                 "minLength": 1,
                 "pattern": "\\S"
+              },
+              "importance": {
+                "enum": [
+                  "major",
+                  "regular"
+                ]
               }
             },
             "required": [

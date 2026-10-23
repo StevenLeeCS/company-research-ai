@@ -24,7 +24,7 @@ def parser():
     prepare.add_argument('--as-of', help='研究截至日 YYYY-MM-DD，默认上海当天')
     prepare.add_argument('--encoding', default='utf-8-sig', help='CSV 编码：utf-8-sig 或 gb18030')
     prepare.add_argument('--supplementary-file', type=Path, help='单公司 UTF-8 补充文本')
-    prepare.add_argument('--prompt-file', type=Path, help='统一研究提示词文件，开始时固定到本批次')
+    prepare.add_argument('--prompt-file', type=Path, help='自定义提示词文件，按内容版本跨批次共享')
     export = commands.add_parser('export-batch', help='逐公司校验、保留失败记录并分类导出 JSON/HTML')
     export.add_argument('--batch', type=Path, required=True, help='批次目录的 batch.json')
     return root

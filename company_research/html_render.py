@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 
 from .publication import publishable_profile
 from .process_render import render_process
+from .source_policy import SOURCE_GROUPS, SOURCE_GROUP_LABELS, SOURCE_TYPE_LABELS
 
 TEMPLATE_VERSION = 'company-report'
 
@@ -177,26 +178,34 @@ def render_html(profile):
         label = '<span class="news-category">' + _text(category) + '</span>' if category else ''
         state = {'planned': '计划', 'announced': '已公布'}.get(item['status'])
         badge = '<span class="status">' + state + '</span>' if state else ''
+        importance = {'major': '重要动态', 'regular': '一般动态'}.get(item.get('importance'))
+        if importance:
+            badge += '<span class="status importance">' + importance + '</span>'
         body = paragraph(item, 'summary')
         future = item.get('future_plan')
         if future and future not in item['summary']:
             body += '<p>' + _text(future) + citations(item['source_ids']) + '</p>'
         news.append('<article class="news-item"><div class="news-date"><time datetime="' + _text(item['display_date']) + '">'
             + _text(item['display_date']) + '</time>' + label + '</div><div><h3>' + _text(item['title']) + badge + '</h3>' + body + '</div></article>')
-    section(5, 'news', '企业动态', '<div class="news-list">' + ''.join(news) + '</div>' if news else '<p>-</p>')
+    section(5, 'news', '海外动态', '<div class="news-list">' + ''.join(news) + '</div>' if news else '<p>-</p>')
 
-    source_rows = []
+    source_rows = {label: [] for label in SOURCE_GROUPS}
     for i, source in enumerate(sources, 1):
-        details = []
+        details = [SOURCE_TYPE_LABELS[source['type']]]
+        if source.get('published_at'):
+            details.append('发布日期：' + source['published_at'])
         if source.get('report_period'):
             details.append(source['report_period'])
         if source.get('evidence_pages'):
             details.append('第 ' + '、'.join(str(page) for page in source['evidence_pages']) + ' 页')
-        source_rows.append(f'<li id="source-{i}"><span class="source-number">[{i}]</span><div>'
+        source_rows[SOURCE_GROUP_LABELS[source['type']]].append(f'<li id="source-{i}"><span class="source-number">[{i}]</span><div>'
             + ('<span class="source-label">补充资料</span>' if source['type'] == 'supplementary'
                else _link(source['url'], source['title'], 'source-link'))
             + ('<small>' + _text(' · '.join(details)) + '</small>' if details else '') + '</div></li>')
-    source_body = '<section class="sources-section" id="sources" aria-labelledby="heading-sources"><h2 id="heading-sources">资料来源</h2><ol class="source-list">' + ''.join(source_rows) + '</ol></section>'
+    grouped_sources = ''.join(
+        '<section class="source-group"><h3>' + _text(label) + '</h3><ol class="source-list">'
+        + ''.join(rows) + '</ol></section>' for label, rows in source_rows.items() if rows)
+    source_body = '<section class="sources-section" id="sources" aria-labelledby="heading-sources"><h2 id="heading-sources">资料来源</h2>' + grouped_sources + '</section>'
 
     entity = profile['entity']
     identity = profile['input_context']

@@ -6,10 +6,25 @@ from importlib.resources import files
 from jsonschema import Draft202012Validator
 from .research_process import supplementary_note
 
-SOURCE_TYPES = ['official', 'official_news', 'official_report', 'encyclopedia',
+# Active types for newly prepared tasks; schemas retain legacy encyclopedia records.
+SOURCE_TYPES = ['official', 'official_news', 'official_report',
                 'supplementary', 'regulatory', 'media', 'industry', 'other']
 SOURCE_PRIORITY = ['supplementary', 'official', 'other']
 ATTACHMENT_FIELDS = {'attachment', 'attachment_path', 'attachments', 'file_path', 'local_file'}
+
+# Presentation groups do not change evidence priority or source admission.
+SOURCE_GROUPS = ('企业资料', '监管披露', '媒体报道', '机构研究', '补充资料', '其他一手资料', '历史百科资料')
+SOURCE_GROUP_LABELS = {
+    'official': '企业资料', 'official_news': '企业资料', 'official_report': '企业资料',
+    'regulatory': '监管披露', 'media': '媒体报道', 'industry': '机构研究',
+    'supplementary': '补充资料', 'other': '其他一手资料', 'encyclopedia': '历史百科资料',
+}
+SOURCE_TYPE_LABELS = {
+    'official': '官方网页', 'official_news': '公司新闻', 'official_report': '公司报告',
+    'regulatory': '监管披露', 'media': '媒体报道', 'industry': '机构研究',
+    'supplementary': '补充资料', 'other': '其他一手资料', 'encyclopedia': '历史百科资料',
+}
+
 
 
 def checked_material(value):

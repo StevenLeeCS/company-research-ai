@@ -1,5 +1,7 @@
 """Render the evidence appendix from the same structured data as the public JSON."""
 
+from .source_policy import SOURCE_GROUPS, SOURCE_GROUP_LABELS, SOURCE_TYPE_LABELS
+
 
 def render_process(profile, text, link, citations):
     process = profile['research_process']
@@ -32,14 +34,12 @@ def render_process(profile, text, link, citations):
     body += group('资料要点索引', table(('主题', '已取得的资料与口径', '主要来源'), [
         (text(row['topic']), text(row['text']), citations(row['source_ids'])) for row in process['summary']]))
 
-    cards = []
+    cards = {label: [] for label in SOURCE_GROUPS}
     for note in process['source_notes']:
         number, source = sources[note['source_id']]
-        metadata = ('来源编号：' + text(source['id']) + ' · 类型：' + text({
-            'official': '官方网页', 'official_news': '公司新闻', 'official_report': '公司报告',
-            'regulatory': '监管披露', 'media': '媒体', 'industry': '行业资料',
-            'encyclopedia': '百科', 'other': '其它资料', 'supplementary': '补充资料',
-        }[source['type']]) + ' · 发布日期：' + text(source.get('published_at') or '-')
+        metadata = ('来源编号：' + text(source['id']) + ' · 分类：' + text(SOURCE_GROUP_LABELS[source['type']])
+            + ' · 类型：' + text(SOURCE_TYPE_LABELS[source['type']])
+            + ' · 发布日期：' + text(source.get('published_at') or '-')
             + ' · 读取日期：' + text(source['accessed_on']))
         content = '<p class="process-source-meta">' + metadata + '</p>'
         if source['type'] != 'supplementary':
@@ -54,15 +54,17 @@ def render_process(profile, text, link, citations):
             content += '<p>' + text(note.get('excerpt_note') or '补充资料原文不公开。') + '</p>'
         content += '<h5>中文整理</h5><p>' + text(note['summary']) + '</p>'
         content += '<h5>使用限制</h5><p>' + text(note['limitations']) + '</p>'
-        cards.append('<details class="process-source" id="process-source-' + str(number) + '"><summary>'
+        cards[SOURCE_GROUP_LABELS[source['type']]].append('<details class="process-source" id="process-source-' + str(number) + '"><summary>'
                      + text('[' + str(number) + '] ' + source['title']) + '</summary><div class="process-source-body">'
                      + content + '</div></details>')
-    body += group('来源资料卡', ''.join(cards))
+    body += group('来源资料卡', ''.join(
+        '<section class="process-source-group"><h4>' + text(label) + '</h4>'
+        + ''.join(rows) + '</section>' for label, rows in cards.items() if rows))
     body += group('交叉核对与取舍', table(('事项', '差异或问题', '采用与未采用的处理'), [
         (text(row['topic']), text(row['description']), text(row['resolution']) + citations(row['source_ids']))
         for row in process['cross_checks']]))
     labels = {'basic_info': '基本信息与经营情况', 'business': '海外品牌、产品与服务',
-              'global_presence': '海外布局', 'developments': '重要动态'}
+              'global_presence': '海外布局', 'developments': '海外动态'}
     coverage = table(('研究内容', '已检查入口', '结果与范围'), [
         (text(labels[row['area']]), text(row['checked']), text(row['findings']) + citations(row['source_ids']))
         for row in process['coverage']])

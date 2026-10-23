@@ -1,4 +1,4 @@
-"""Self-contained task files built from the single research prompt."""
+"""Per-company task files referencing a shared versioned research prompt."""
 from copy import deepcopy
 from importlib.resources import files
 import json
@@ -35,16 +35,17 @@ def research_template(task):
     return result
 
 
-def task_contents(task, *, prompt=None):
-    prompt = resource_text('prompts', AGENT_PROMPT) if prompt is None else prompt
+def task_contents(task, *, prompt_path, prompt_revision):
     guide = '\n'.join(['# 本公司研究任务', '',
-        '每家公司读取自己的 task.json 和 research-template.json，以 task.company 为研究对象，不沿用其它公司的数据。',
-        '下文已包含完整批次提示词。首次处理本批次时读取本说明和 research-schema.json；同批可复用规则，字段有疑问时查相关 Schema 节点。换批次或上下文缺失、规则不一致时重读；publication-schema.json 只在相关报错或需要时查阅。',
-        '按 README.md 操作流程研究并填写骨架，写到本 task 目录上一级的 research-result.json。骨架不是成果，公开 JSON 也不是研究输入。',
-        'task_id、input_context、reference、research_as_of、动态窗口和模板标识保持任务值；generated_on 填实际整理日。',
+        '每家公司分别读取本目录的 task.json 和 research-template.json，以 task.company 为研究对象；不沿用其它公司的任务或事实。',
+        '统一提示词引用（相对于批次目录）：' + prompt_path,
+        '提示词版本摘要：' + prompt_revision,
+        '先核对批次 batch.json 的提示词引用及摘要。同一版本规则仍在上下文中时直接复用；新版本或上下文缺失时，读取引用的共享提示词。无需每批或每家公司重新复制、嵌入或读取同一份规则。',
+        '首次理解结构时读取 research-schema.json，之后只查有疑问的节点；publication-schema.json 仅在相关报错或明确需要时查阅。',
+        '复制本目录 research-template.json 后填写，结果写到本 task 目录上一级的 research-result.json；骨架不能直接交付，公开 JSON 不能用作研究输入。',
+        'task_id、input_context、reference、research_as_of 和动态窗口保持本公司任务给定值；generated_on 为实际整理日。按共享提示词研究、自检，再按 README.md 导出。',
         '任务 ID：' + task['task_id'], '研究截至日：' + task['research_as_of'],
-        '动态窗口：' + task['constraints']['window']['start'] + ' 至 ' + task['research_as_of'], '',
-        prompt.rstrip(), ''])
+        '动态窗口：' + task['constraints']['window']['start'] + ' 至 ' + task['research_as_of'], ''])
     dump = lambda obj: json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False) + '\n'
     return {'task.json':dump(task),'research.md':guide,'research-template.json':dump(research_template(task)),
             'research-schema.json':resource_text('schemas','profile.schema.json'),

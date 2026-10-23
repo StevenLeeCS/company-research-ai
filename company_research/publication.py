@@ -59,7 +59,7 @@ def publishable_profile(research):
                 if research['global_presence'].get('office_count') else None,
             'office_regions':[select(item,['region','countries','source_ids'])
                 for item in research['global_presence']['office_regions']]},
-        'developments':{'window':deepcopy(research['developments']['window']), 'items':[select(item,['id','title','category','display_date','summary','status',
+        'developments':{'window':deepcopy(research['developments']['window']), 'items':[select(item,['id','title','category','importance','display_date','summary','status',
             'future_plan','source_ids']) for item in research['developments']['items']]},
         'sources':[dict(select(source, ['id','type','accessed_on','published_at']), title='补充资料', url=None)
             if source['type'] == 'supplementary' else select(source,['id','title','url','type','accessed_on','published_at','report_period','evidence_pages'])

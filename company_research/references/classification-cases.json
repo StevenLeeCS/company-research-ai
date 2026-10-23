@@ -1,0 +1,524 @@
+{
+  "schema_version": "1.0",
+  "updated_on": "2026-10-23",
+  "purpose": "分类编辑的历史案例；不是公司现状数据库，也不是新的研究提示词。",
+  "usage": "先读索引，只取相关案例。明确问题、编辑建议、待核实及正向保留分别处理；案例不能代替本次来源。",
+  "cases": [
+    {
+      "id": "C01",
+      "title": "上位品类与单一平台不平级",
+      "tags": [
+        "层级混用",
+        "型号平台"
+      ],
+      "assessment": "明确问题",
+      "origin": {
+        "company": "宇树科技",
+        "archive": "results.zip",
+        "member": "results/2026-10-19_03-05/json/003_宇树科技.json",
+        "sha256": "9c972c6e21d025563ea83d9c1aa8a22e7ff83df553db7c61c5a3511994832450",
+        "research_as_of": "2026-10-19",
+        "evidence": [
+          {
+            "pointer": "/business/brands/0/products/2/category",
+            "original": "人形机器人"
+          },
+          {
+            "pointer": "/business/brands/0/products/3/category",
+            "original": "研究型集成人形平台"
+          }
+        ],
+        "sources": []
+      },
+      "before": "人形机器人与研究型集成人形平台并列。",
+      "recommended": "平台并入人形机器人，系列及描述保留合作配置、组件归属和计划供应状态。",
+      "reason": "后者属于前者中的具体集成方案。",
+      "exception": "不能因为合并而把计划供应改成已交付，也不能抹去合作方。",
+      "expected_action": "合并上下位；保留配置、归属和状态。"
+    },
+    {
+      "id": "C02",
+      "title": "场景分支收进描述，独立用途保留",
+      "tags": [
+        "粒度过细",
+        "用途差异"
+      ],
+      "assessment": "编辑建议",
+      "origin": {
+        "company": "西啡科技",
+        "archive": "results.zip",
+        "member": "results/2026-10-19_03-05/json/001_西啡科技.json",
+        "sha256": "e0b995469a40ee781e23fa07d194c1bec976328526912578b6e917d35f0250fe",
+        "research_as_of": "2026-10-19",
+        "evidence": [
+          {
+            "pointer": "/business/brands/0/products/0/category",
+            "original": "家庭及酒店胶囊咖啡机"
+          },
+          {
+            "pointer": "/business/brands/0/products/1/category",
+            "original": "办公及商业胶囊咖啡机"
+          },
+          {
+            "pointer": "/business/brands/0/products/2/category",
+            "original": "便携胶囊咖啡机"
+          },
+          {
+            "pointer": "/business/brands/0/products/3/category",
+            "original": "奶泡机"
+          },
+          {
+            "pointer": "/business/brands/0/products/4/category",
+            "original": "气泡水机"
+          }
+        ],
+        "sources": []
+      },
+      "before": "家庭酒店、办公商用、便携胶囊咖啡机各占一个主要品类。",
+      "recommended": "主类概括为胶囊咖啡机，场景和便携形态写入描述；奶泡机、气泡水机仍可独立。",
+      "reason": "经营概览不必复制完整场景目录。",
+      "exception": "需要详细采购目录时可细分；不能把独立功能电器都塞进咖啡机。",
+      "expected_action": "合并相近场景；保留不同用途。"
+    },
+    {
+      "id": "C03",
+      "title": "不能用其他隐藏独立商品类别",
+      "tags": [
+        "合并过度",
+        "数量上限"
+      ],
+      "assessment": "明确问题",
+      "origin": {
+        "company": "名创优品",
+        "archive": "results.zip",
+        "member": "results/2026-10-19_16-25/json/004_名创优品.json",
+        "sha256": "1e0240d9e3437fdcc02926c44aac32f7352c8f2feca91fad451b116d4ab96c11",
+        "research_as_of": "2026-10-19",
+        "evidence": [
+          {
+            "pointer": "/business/brands/0/products/1/category",
+            "original": "包袋、文具及家居日用品"
+          },
+          {
+            "pointer": "/business/brands/0/products/2/category",
+            "original": "美妆个护、香氛及其他生活品类"
+          }
+        ],
+        "sources": []
+      },
+      "before": "包袋、文具、家居合成一类；美妆香氛及其他又包住电子配件、食品饮料和宠物用品。",
+      "recommended": "按已读目录中的独立用途区分主要类别，不继续拆到单个SKU。",
+      "reason": "少条目不是质量目标，笼统标题会遮蔽实际经营范围。",
+      "exception": "类别名称和数量随证据与业务变化，不固定要求八类或任意上限。",
+      "expected_action": "拆开被隐藏的独立用途；不设统一数量。"
+    },
+    {
+      "id": "C04",
+      "title": "保留真实品牌并说明角色，拆开混合产品",
+      "tags": [
+        "品牌归属",
+        "不同交付混合"
+      ],
+      "assessment": "编辑建议与明确问题",
+      "origin": {
+        "company": "鹰角网络",
+        "archive": "results.zip",
+        "member": "results/2026-10-20_26-30/json/004_鹰角网络.json",
+        "sha256": "f1625f5628ea11e503ccf752d606e97d1d919ff092e365ee75edaad8de0675cc",
+        "research_as_of": "2026-10-20",
+        "evidence": [
+          {
+            "pointer": "/business/brands/0/name",
+            "original": "HYPERGRYPH"
+          },
+          {
+            "pointer": "/business/brands/1/name",
+            "original": "GRYPHLINE"
+          },
+          {
+            "pointer": "/business/brands/2/name",
+            "original": "COREBLAZER"
+          },
+          {
+            "pointer": "/business/brands/3/name",
+            "original": "Monster Siren Records（MSR／塞壬唱片）"
+          },
+          {
+            "pointer": "/business/brands/1/products/3/category",
+            "original": "玩家社区与IP商品"
+          }
+        ],
+        "sources": []
+      },
+      "before": "研发、发行、投资和音乐品牌平铺；玩家社区与IP实体商品合列。",
+      "recommended": "保留有证据的品牌，在现有描述交代所属关系及各自角色；社区平台与IP衍生商品分开，游戏作品留作系列或代表产品。",
+      "reason": "品牌角色不同不等于品牌不存在；软件社区与实体商品的交付不同。",
+      "exception": "brands数组不能表达树时用描述说明；不新增层级字段，不把条目数当同级消费品牌数。",
+      "expected_action": "保留品牌及角色；分开软件平台和实体商品。",
+      "judgments": [
+        {
+          "part": "品牌归属与角色说明",
+          "assessment": "编辑建议"
+        },
+        {
+          "part": "社区软件与实体商品混列",
+          "assessment": "明确问题"
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "title": "活动名称的品牌身份须有证据",
+      "tags": [
+        "品牌待核实",
+        "行业产品用语"
+      ],
+      "assessment": "待核实",
+      "origin": {
+        "company": "道旅科技",
+        "archive": "results.zip",
+        "member": "results/2026-10-19_10/json/001_道旅科技.json",
+        "sha256": "016a4694caae6f6fa66e7c02e3758a91bffc0e6ed600110289cec468e332816c",
+        "research_as_of": "2026-10-19",
+        "evidence": [
+          {
+            "pointer": "/business/brands/2/name",
+            "original": "Dida Engage"
+          },
+          {
+            "pointer": "/business/brands/2/description",
+            "original": "面向旅游供应商与销售商的行业活动系列，包含客源市场本地交流、酒店伙伴活动和年度全球会议。"
+          },
+          {
+            "pointer": "/business/brands/0/products/0/category",
+            "original": "酒店分销"
+          }
+        ],
+        "sources": []
+      },
+      "before": "Dida Engage定义为行业活动系列，但列作与主品牌并列的品牌。",
+      "recommended": "核实官方明确称谓；证据未充分呈现时作为主品牌下活动系列保留，证实为服务品牌后可单列并注明所属。",
+      "reason": "具名活动与独立品牌之间缺少充分定性；现有记录并非足以断言它不是品牌。",
+      "exception": "旅游产品是正常行业用语，可保留，但不能暗示自营酒店、车队或景区。",
+      "expected_action": "保留疑问与活动内容；不武断认定品牌；说明分销性质。"
+    },
+    {
+      "id": "C06",
+      "title": "SDK和文档不自动等于独立服务",
+      "tags": [
+        "配套支持",
+        "服务待核实"
+      ],
+      "assessment": "待核实",
+      "origin": {
+        "company": "影目科技",
+        "archive": "results.zip",
+        "member": "results/2026-10-19_01-02/json/001_影目科技.json",
+        "sha256": "348da1d9c6858790f8545d3be88e97b6228f1995fc43bf3327952986f2a4b35e",
+        "research_as_of": "2026-10-19",
+        "evidence": [
+          {
+            "pointer": "/business/brands/0/services/0/name",
+            "original": "AIR3开发者资源与文档支持"
+          }
+        ],
+        "sources": [
+          {
+            "id": "I9",
+            "title": "INMO国际支持中心",
+            "url": "https://support.inmoxr.com/",
+            "type": "official",
+            "accessed_on": "2026-10-19"
+          },
+          {
+            "id": "I10",
+            "title": "INMOXR官方AIR3 Unity SDK",
+            "url": "https://github.com/INMOXR/air3-unity-sdk",
+            "type": "official",
+            "accessed_on": "2026-10-19"
+          }
+        ]
+      },
+      "before": "AIR3公开开发资源与文档支持单列主营服务。",
+      "recommended": "现有证据只支持开发生态或设备配套说明；有独立开发交付或技术服务证据后再单列。",
+      "reason": "服务判断需要对象和实际交付，公开资源入口本身不充分。",
+      "exception": "不全面排除SDK或技术支持服务；是否收费不是决定条件。",
+      "expected_action": "配套资源暂不单列；保留独立服务的证据条件。"
+    },
+    {
+      "id": "C07",
+      "title": "菜单不作主营分类，示范店不自动变服务",
+      "tags": [
+        "餐饮粒度",
+        "试点与服务"
+      ],
+      "assessment": "编辑建议与待核实",
+      "origin": {
+        "company": "快乐柠檬",
+        "archive": "results.zip",
+        "member": "results/2026-10-19_11-15/json/001_快乐柠檬.json",
+        "sha256": "20ac5bbbea66e7938bf3b46e146ef9c0655064815b9ce798172832d234996ea0",
+        "research_as_of": "2026-10-19",
+        "evidence": [
+          {
+            "pointer": "/business/brands/0/products/0/category",
+            "original": "岩盐芝士茶"
+          },
+          {
+            "pointer": "/business/brands/0/products/3/category",
+            "original": "冰沙、柠檬冰饮与热茶"
+          },
+          {
+            "pointer": "/business/brands/0/services/2/name",
+            "original": "零售场景智能茶饮运营方案（美国示范项目）"
+          }
+        ],
+        "sources": [
+          {
+            "id": "H6",
+            "title": "快乐柠檬「无限门店」进驻Walmart沃尔玛",
+            "url": "https://tcfa.org.tw/announce_detail.asp?id=9212879",
+            "type": "industry",
+            "accessed_on": "2026-10-19",
+            "published_at": "2026-03-18"
+          }
+        ]
+      },
+      "before": "按奶盖、饮品类型、风味、温度交叉分类；示范店调饮系统列为对外运营方案。",
+      "recommended": "主类可用现制饮品、现制小食，饮品口味与工艺放描述；示范店先作运营案例，确认对外服务交付后再列。",
+      "reason": "主营概览无需复刻菜单；自用项目不直接证明向第三方提供服务。",
+      "exception": "独立加盟支持、活动餐饮有交付证据时仍保留，不连带删除。",
+      "expected_action": "收拢菜单；示范项目不擅升服务；保留独立服务。",
+      "judgments": [
+        {
+          "part": "菜单粒度",
+          "assessment": "编辑建议"
+        },
+        {
+          "part": "示范项目作为独立服务",
+          "assessment": "待核实"
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "title": "明确的子品牌应保留",
+      "tags": [
+        "正向保留",
+        "真实子品牌"
+      ],
+      "assessment": "正向保留",
+      "origin": {
+        "company": "内外",
+        "archive": "results.zip",
+        "member": "results/2026-10-19_16-25/json/002_内外.json",
+        "sha256": "e2e2f3e8c903b29f1f7789448893dfebd21c59c9187a8412fd4cb2587a13d389",
+        "research_as_of": "2026-10-19",
+        "evidence": [
+          {
+            "pointer": "/business/brands/0/name",
+            "original": "NEIWAI"
+          },
+          {
+            "pointer": "/business/brands/1/name",
+            "original": "NEIWAI ACTIVE"
+          },
+          {
+            "pointer": "/business/brands/1/description",
+            "original": "内外旗下独立运动品牌，将身体活动需求应用于运动服饰，国际站有明确联名商品。"
+          }
+        ],
+        "sources": [
+          {
+            "id": "S1",
+            "title": "NEIWAI内外品牌介绍与发展历程",
+            "url": "https://neiwai.life/pages/jianjie-cn1",
+            "type": "official",
+            "accessed_on": "2026-10-19"
+          }
+        ]
+      },
+      "before": "NEIWAI与NEIWAI ACTIVE同时存在，后者有旗下独立运动品牌的证据。",
+      "recommended": "保留两品牌，并在描述说明所属关系；服装系列与联名不自动新增为品牌。",
+      "reason": "简化分类不能删除真实的独立品牌。",
+      "exception": "本例不证明所有带ACTIVE的名称都是品牌，仍需核实各公司证据。",
+      "expected_action": "保留真实子品牌；系列不升级品牌。"
+    },
+    {
+      "id": "C09",
+      "title": "软件产品与独立托管API可同时存在",
+      "tags": [
+        "正向保留",
+        "数字产品与服务"
+      ],
+      "assessment": "正向保留",
+      "origin": {
+        "company": "深度求索",
+        "archive": "results.zip",
+        "member": "results/2026-10-20_26-30/json/002_深度求索.json",
+        "sha256": "0703b16c9454d5a01279cd176d9d32c2144ad42f5dd76d4f18a96d995dd08b95",
+        "research_as_of": "2026-10-20",
+        "evidence": [
+          {
+            "pointer": "/business/brands/0/products/0/category",
+            "original": "模型与开放权重"
+          },
+          {
+            "pointer": "/business/brands/0/products/1/category",
+            "original": "官方对话应用"
+          },
+          {
+            "pointer": "/business/brands/0/products/2/category",
+            "original": "智能体桌面软件"
+          },
+          {
+            "pointer": "/business/brands/0/services/0/name",
+            "original": "开发者API服务"
+          }
+        ],
+        "sources": []
+      },
+      "before": "模型与开放权重、对话应用、桌面软件列作产品，开发者API列作服务。",
+      "recommended": "交付不同且有证据时保留；API及其同范围子接口可合并介绍，不重复计算相同调用服务。",
+      "reason": "使用同一基础模型不代表下载的软件与托管调用是同一交付。",
+      "exception": "本例只复用分类逻辑，不沿用旧模型版本、价格、功能或开放状态。",
+      "expected_action": "保留不同交付；不按同一底层技术强行合并。"
+    },
+    {
+      "id": "C10",
+      "title": "实质定制交付不属于普通售后",
+      "tags": [
+        "正向保留",
+        "OEM/ODM"
+      ],
+      "assessment": "正向保留",
+      "origin": {
+        "company": "康尔",
+        "archive": "results.zip",
+        "member": "results/2026-10-19_16-25/json/008_康尔.json",
+        "sha256": "6dcd457dab38a500d673c92efad2c6970d4beef0c970749e7d11eef617474b82",
+        "research_as_of": "2026-10-19",
+        "evidence": [
+          {
+            "pointer": "/business/brands/0/services/0/name",
+            "original": "OEM/ODM与自有品牌定制"
+          },
+          {
+            "pointer": "/business/brands/0/services/0/description",
+            "original": "面向通过资格确认的批发、租赁和企业合作方，提供专属设计、品牌标识、包装及定制产品线；按样品、起订量、生产周期及运输条款确认实际交付。"
+          }
+        ],
+        "sources": [
+          {
+            "id": "S4",
+            "title": "Wholesale Program",
+            "url": "https://www.kingcamp.com/pages/wholesale-program",
+            "type": "official",
+            "accessed_on": "2026-10-19"
+          }
+        ]
+      },
+      "before": "KingCamp为符合条件的合作方提供OEM/ODM与自有品牌定制。",
+      "recommended": "保留独立服务，并说明合作对象、设计标识包装等实际交付及资格限制。",
+      "reason": "有明确对象与定制内容，不是仅有保修或订单咨询。",
+      "exception": "不能因为硬件品牌就默认存在OEM/ODM；普通批发或贴标字样也须核查实际交付。",
+      "expected_action": "保留独立定制服务及范围。"
+    },
+    {
+      "id": "C11",
+      "title": "品类多不等于分类错误",
+      "tags": [
+        "正向保留",
+        "数量上限"
+      ],
+      "assessment": "正向保留",
+      "origin": {
+        "company": "理邦仪器",
+        "archive": "results.zip",
+        "member": "results/2026-10-19_09/json/001_理邦仪器.json",
+        "sha256": "e7820b09a5a29c6ad79de0021196378c4be407a28d3833a071465547fb33341d",
+        "research_as_of": "2026-10-19",
+        "evidence": [
+          {
+            "pointer": "/business/brands/0/products/0/category",
+            "original": "即时检测与血气采血"
+          },
+          {
+            "pointer": "/business/brands/0/products/1/category",
+            "original": "血液分析与配套试剂"
+          },
+          {
+            "pointer": "/business/brands/0/products/2/category",
+            "original": "超声影像"
+          },
+          {
+            "pointer": "/business/brands/0/products/3/category",
+            "original": "病人监护与遥测"
+          },
+          {
+            "pointer": "/business/brands/0/products/4/category",
+            "original": "心电诊断与工作站"
+          },
+          {
+            "pointer": "/business/brands/0/products/5/category",
+            "original": "妇产科与盆底康复"
+          },
+          {
+            "pointer": "/business/brands/0/products/6/category",
+            "original": "动物健康"
+          },
+          {
+            "pointer": "/business/brands/0/products/7/category",
+            "original": "医疗设备信息连接"
+          }
+        ],
+        "sources": []
+      },
+      "before": "EDAN有八类覆盖不同临床用途、动物健康及设备连接的产品。",
+      "recommended": "保持可辨的主要用途；只有存在实际交叉或上下位重复才局部调整。",
+      "reason": "业务复杂度决定概括层级，不能用统一三类或五类压缩所有公司。",
+      "exception": "本例不是推荐固定八类；不同市场注册与供应范围仍须限定。",
+      "expected_action": "保留实质差异；不以条目数量判错。"
+    },
+    {
+      "id": "C12",
+      "title": "研发阶段和载荷不替代稳定主品类",
+      "tags": [
+        "阶段混入分类",
+        "状态保留"
+      ],
+      "assessment": "明确问题",
+      "origin": {
+        "company": "峰飞航空",
+        "archive": "results.zip",
+        "member": "results/2026-10-19_06-08/json/002_峰飞航空.json",
+        "sha256": "7149fe80aee1d19c7181660e4887dd0494e4104914314f56ceb37c8199802dbd",
+        "research_as_of": "2026-10-19",
+        "evidence": [
+          {
+            "pointer": "/business/brands/0/products/0/category",
+            "original": "无人货运及消防eVTOL"
+          },
+          {
+            "pointer": "/business/brands/0/products/1/category",
+            "original": "载人eVTOL"
+          },
+          {
+            "pointer": "/business/brands/0/products/2/category",
+            "original": "大吨位eVTOL研发平台"
+          },
+          {
+            "pointer": "/business/brands/0/products/4/category",
+            "original": "水上起降与能源配套平台"
+          }
+        ],
+        "sources": []
+      },
+      "before": "货运、载人与大吨位研发平台平级分类。",
+      "recommended": "航空器主类按稳定用途或形态统一概括，平台、载荷与研发阶段放描述；独立起降与能源设施可保留。",
+      "reason": "按用途、载荷、研发阶段混用会交叉，阶段也会随时间改变。",
+      "exception": "合并不代表研发产品已商业运营，不删历史平台或未来计划限定。",
+      "expected_action": "统一分类标准；保留状态及独立设施。"
+    }
+  ]
+}

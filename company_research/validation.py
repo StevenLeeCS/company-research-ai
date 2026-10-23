@@ -125,6 +125,8 @@ def validate_profile(task, profile):
             return None
 
     for i, source in enumerate(profile['sources']):
+        if source['type'] not in task['constraints']['source_types']:
+            error('disallowed_source_type', f'sources[{i}].type', '该来源类型不在本任务允许范围内：' + source['type'])
         if source['type'] == 'supplementary':
             if not task.get('supplementary_material', '').strip():
                 error('missing_supplementary_material', f'sources[{i}]', '任务未提供补充资料，不能引用补充资料。')
@@ -203,6 +205,13 @@ def validate_profile(task, profile):
         if key in brand_names:
             error('duplicate_brand',f'business.brands[{i}].name','同一品牌应合并产品与服务，不能重复列出。')
         brand_names.add(key)
+
+    tiers = [item.get('importance') for item in profile['developments']['items']]
+    if any(tier is not None for tier in tiers):
+        if any(tier is None for tier in tiers):
+            error('incomplete_development_tiers', 'developments.items', '已使用动态分级时，逐条标明重要或一般，不能推定未标记项。')
+        if tiers.count('major') > 2 and 'regular' in tiers:
+            error('development_tier_mismatch', 'developments.items', '重要动态超过2条时，不补充一般动态。')
 
     news_ids=set()
     for i,item in enumerate(profile['developments']['items']):
