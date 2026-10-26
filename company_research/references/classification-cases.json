@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "updated_on": "2026-10-23",
+  "updated_on": "2026-10-26",
   "purpose": "分类编辑的历史案例；不是公司现状数据库，也不是新的研究提示词。",
-  "usage": "先读索引，只取相关案例。明确问题、编辑建议、待核实及正向保留分别处理；案例不能代替本次来源。",
+  "usage": "先读索引，只取相关案例。主要商品类别按默认展示口径处理；明确问题、编辑建议、待核实及正向保留分别判断，案例不能代替本次来源。",
   "cases": [
     {
       "id": "C01",
@@ -26,14 +26,22 @@
           {
             "pointer": "/business/brands/0/products/3/category",
             "original": "研究型集成人形平台"
+          },
+          {
+            "pointer": "/business/brands/0/products/0/category",
+            "original": "消费及教育四足机器人"
+          },
+          {
+            "pointer": "/business/brands/0/products/1/category",
+            "original": "工业四足及轮足机器人"
           }
         ],
         "sources": []
       },
       "before": "人形机器人与研究型集成人形平台并列。",
-      "recommended": "平台并入人形机器人，系列及描述保留合作配置、组件归属和计划供应状态。",
+      "recommended": "主类保留四足及轮足机器人、人形机器人等不同形态；消费、教育和工业场景放描述，H2 Plus并入人形机器人，保留合作配置及计划供应状态。",
       "reason": "后者属于前者中的具体集成方案。",
-      "exception": "不能因为合并而把计划供应改成已交付，也不能抹去合作方。",
+      "exception": "合并不抹去合作方或计划供应状态；有独立交付依据的开发底盘、平台不因名称含“平台”而一律并入整机。",
       "expected_action": "合并上下位；保留配置、归属和状态。"
     },
     {
@@ -43,7 +51,7 @@
         "粒度过细",
         "用途差异"
       ],
-      "assessment": "编辑建议",
+      "assessment": "默认展示口径",
       "origin": {
         "company": "西啡科技",
         "archive": "results.zip",
@@ -70,15 +78,19 @@
           {
             "pointer": "/business/brands/0/products/4/category",
             "original": "气泡水机"
+          },
+          {
+            "pointer": "/business/brands/0/products/5/category",
+            "original": "咖啡附件"
           }
         ],
         "sources": []
       },
       "before": "家庭酒店、办公商用、便携胶囊咖啡机各占一个主要品类。",
-      "recommended": "主类概括为胶囊咖啡机，场景和便携形态写入描述；奶泡机、气泡水机仍可独立。",
-      "reason": "经营概览不必复制完整场景目录。",
-      "exception": "需要详细采购目录时可细分；不能把独立功能电器都塞进咖啡机。",
-      "expected_action": "合并相近场景；保留不同用途。"
+      "recommended": "先以咖啡机、奶泡机、气泡水机、咖啡配件概括，再检查重要商品是否遗漏；家用、酒店、办公、便携及胶囊冲煮差异放描述，系列和机型放对应字段。",
+      "reason": "先确定能完整说明经营范围的商品大类，再保留必要差异；每种场景、功能或使用工序不自动成为主类。",
+      "exception": "采购目录可按用户要求细分；奶泡、气泡水等真正不同的商品范围不能消失。但能在大类与描述中清楚呈现时，不仅因工序或功能不同继续拆分。",
+      "expected_action": "先归并相近分支，再核对商品范围；保留必要区别而非每项功能一类。"
     },
     {
       "id": "C03",
@@ -102,15 +114,19 @@
           {
             "pointer": "/business/brands/0/products/2/category",
             "original": "美妆个护、香氛及其他生活品类"
+          },
+          {
+            "pointer": "/business/brands/0/products/2/description",
+            "original": "美国目录还经营美妆个护、香氛、电子配件、食品饮料和宠物相关商品，各市场以当地门店实际类别为准。"
           }
         ],
         "sources": []
       },
       "before": "包袋、文具、家居合成一类；美妆香氛及其他又包住电子配件、食品饮料和宠物用品。",
-      "recommended": "按已读目录中的独立用途区分主要类别，不继续拆到单个SKU。",
-      "reason": "少条目不是质量目标，笼统标题会遮蔽实际经营范围。",
-      "exception": "类别名称和数量随证据与业务变化，不固定要求八类或任意上限。",
-      "expected_action": "拆开被隐藏的独立用途；不设统一数量。"
+      "recommended": "将已读目录支持的包袋、文具、家居用品、美妆个护、香氛、电子配件、食品饮料、宠物用品等主要类别分别呈现；IP、款式、规格和单个SKU放描述。",
+      "reason": "本例纠正“其他”掩盖经营范围，不要求每项功能独立成类；先看商品大类及描述能否完整说明业务。",
+      "exception": "建议清单不是固定数量，具体范围须有本次证据；能在同一大类及描述清楚呈现时合并，不借本例把每个功能、工序或商品逐项拆类，也不为补齐清单扩张经营范围。",
+      "expected_action": "先概括，再拆开仍被隐藏的重要商品范围；不把功能差异直接当成主类差异。"
     },
     {
       "id": "C04",
@@ -146,15 +162,27 @@
           {
             "pointer": "/business/brands/1/products/3/category",
             "original": "玩家社区与IP商品"
+          },
+          {
+            "pointer": "/business/brands/1/products/0/category",
+            "original": "多平台角色扮演游戏"
+          },
+          {
+            "pointer": "/business/brands/1/products/1/category",
+            "original": "买断制移动角色扮演游戏"
+          },
+          {
+            "pointer": "/business/brands/1/products/2/category",
+            "original": "多人合作冒险游戏"
           }
         ],
         "sources": []
       },
       "before": "研发、发行、投资和音乐品牌平铺；玩家社区与IP实体商品合列。",
-      "recommended": "保留有证据的品牌，在现有描述交代所属关系及各自角色；社区平台与IP衍生商品分开，游戏作品留作系列或代表产品。",
-      "reason": "品牌角色不同不等于品牌不存在；软件社区与实体商品的交付不同。",
+      "recommended": "保留有证据的品牌并说明研发、发行、投资及音乐角色；同品牌不同游戏类型、平台和收费方式收拢为电子游戏，作品放代表产品；玩家社区软件与实体IP商品分开，商品种类在描述中保持可辨。",
+      "reason": "品牌角色不等于品牌不存在；游戏类型、终端和收费方式不单独决定主品类，社区软件与实体商品则有实质交付差异。",
       "exception": "brands数组不能表达树时用描述说明；不新增层级字段，不把条目数当同级消费品牌数。",
-      "expected_action": "保留品牌及角色；分开软件平台和实体商品。",
+      "expected_action": "保留品牌与角色；收拢游戏分支；拆开社区软件与实体商品。",
       "judgments": [
         {
           "part": "品牌归属与角色说明",
@@ -247,12 +275,12 @@
     },
     {
       "id": "C07",
-      "title": "菜单不作主营分类，示范店不自动变服务",
+      "title": "茶饮与小食分别概括，示范店不自动变服务",
       "tags": [
         "餐饮粒度",
         "试点与服务"
       ],
-      "assessment": "编辑建议与待核实",
+      "assessment": "默认展示口径与待核实",
       "origin": {
         "company": "快乐柠檬",
         "archive": "results.zip",
@@ -271,6 +299,10 @@
           {
             "pointer": "/business/brands/0/services/2/name",
             "original": "零售场景智能茶饮运营方案（美国示范项目）"
+          },
+          {
+            "pointer": "/business/brands/0/products/4/category",
+            "original": "鸡蛋仔小食"
           }
         ],
         "sources": [
@@ -285,14 +317,14 @@
         ]
       },
       "before": "按奶盖、饮品类型、风味、温度交叉分类；示范店调饮系统列为对外运营方案。",
-      "recommended": "主类可用现制饮品、现制小食，饮品口味与工艺放描述；示范店先作运营案例，确认对外服务交付后再列。",
-      "reason": "主营概览无需复刻菜单；自用项目不直接证明向第三方提供服务。",
-      "exception": "独立加盟支持、活动餐饮有交付证据时仍保留，不连带删除。",
-      "expected_action": "收拢菜单；示范项目不擅升服务；保留独立服务。",
+      "recommended": "先概括为茶饮和有证据的小食；奶茶、纯茶、果茶、奶盖、冷饮分支及鸡蛋仔等在对应描述展开。餐饮的配方与烹制方式通常留在描述，不复刻菜单分组；示范店先作背景，确认独立对外交付后再列服务。",
+      "reason": "本工具的经营概览按主要商品类别展示，不复刻菜单；茶饮类中若包含无茶底的冰沙等调制饮品，须如实说明，不改写其配方。自用项目不证明对第三方提供服务。",
+      "exception": "小食须有本次证据，不凑两类；汤制、干拌、炒制等烹制差异本身不足以新增主类。不同商品范围仍须清楚，有证据的加盟支持、活动餐饮保留；不同市场供应分别说明。",
+      "expected_action": "先归并餐饮商品，再描述菜单与工艺；保留有证据的独立服务及市场状态，不以烹制形态区别直接保留细类。",
       "judgments": [
         {
           "part": "菜单粒度",
-          "assessment": "编辑建议"
+          "assessment": "默认展示口径"
         },
         {
           "part": "示范项目作为独立服务",
@@ -339,10 +371,10 @@
         ]
       },
       "before": "NEIWAI与NEIWAI ACTIVE同时存在，后者有旗下独立运动品牌的证据。",
-      "recommended": "保留两品牌，并在描述说明所属关系；服装系列与联名不自动新增为品牌。",
-      "reason": "简化分类不能删除真实的独立品牌。",
-      "exception": "本例不证明所有带ACTIVE的名称都是品牌，仍需核实各公司证据。",
-      "expected_action": "保留真实子品牌；系列不升级品牌。"
+      "recommended": "保留两品牌并说明所属与角色，产品类别在各自品牌下概括；同类商品不作为合并品牌的理由，系列与联名不升级为品牌。",
+      "reason": "品牌身份按官方定位与归属判断，产品粒度另行判断；品牌字段不等于独立法人或同级组织。",
+      "exception": "ACTIVE等后缀、独立产品页或名称本身不证明品牌；须核对官方定位。主品牌、旗下品牌及专业品牌分别说明角色，不把同一商品类别强行压成一个品牌。",
+      "expected_action": "品牌有据则保留并说明层级，产品分别概括；不因商品相同删品牌。"
     },
     {
       "id": "C09",
@@ -475,10 +507,10 @@
         "sources": []
       },
       "before": "EDAN有八类覆盖不同临床用途、动物健康及设备连接的产品。",
-      "recommended": "保持可辨的主要用途；只有存在实际交叉或上下位重复才局部调整。",
-      "reason": "业务复杂度决定概括层级，不能用统一三类或五类压缩所有公司。",
-      "exception": "本例不是推荐固定八类；不同市场注册与供应范围仍须限定。",
-      "expected_action": "保留实质差异；不以条目数量判错。"
+      "recommended": "先尝试用主要商品类别和描述完整表达，再保留无法合并表达的临床用途、动物健康和独立信息交付；不压成单一医疗设备，也不要求固定八类。",
+      "reason": "本例防止遗漏重要专业业务；并非所有功能差异都应单列，条目数不决定分类质量。",
+      "exception": "先判断业务能否完整呈现，不借本例为任意细分辩护；不同市场注册与供应范围仍须限定，不能为减少数量删除重要用途。",
+      "expected_action": "核对归并后仍清晰保留专业范围，不定数量，也不逐功能拆分。"
     },
     {
       "id": "C12",
@@ -519,6 +551,88 @@
       "reason": "按用途、载荷、研发阶段混用会交叉，阶段也会随时间改变。",
       "exception": "合并不代表研发产品已商业运营，不删历史平台或未来计划限定。",
       "expected_action": "统一分类标准；保留状态及独立设施。"
+    },
+    {
+      "id": "C13",
+      "title": "彩妆按商品大类概括，香氛护理与工具分别说明",
+      "tags": [
+        "默认展示口径",
+        "部位细分",
+        "混合用途"
+      ],
+      "assessment": "默认展示口径",
+      "origin": {
+        "company": "花知晓",
+        "archive": "results.zip",
+        "member": "results/2026-10-19_11-15/json/003_花知晓.json",
+        "sha256": "bb4f2c4c1f23d840ce9cb6aa5dc285be4ff88ddc6a5a0695e48808dc101e1506",
+        "research_as_of": "2026-10-19",
+        "evidence": [
+          {
+            "pointer": "/business/brands/0/products/0/category",
+            "original": "底妆、腮红与面部修饰"
+          },
+          {
+            "pointer": "/business/brands/0/products/1/category",
+            "original": "眼妆"
+          },
+          {
+            "pointer": "/business/brands/0/products/2/category",
+            "original": "唇妆"
+          },
+          {
+            "pointer": "/business/brands/0/products/3/category",
+            "original": "香氛与手部护理"
+          },
+          {
+            "pointer": "/business/brands/0/products/4/category",
+            "original": "美妆工具、配件与礼盒"
+          },
+          {
+            "pointer": "/business/brands/0/products/3/description",
+            "original": "以香水、固体香氛和护手霜延伸彩妆之外的香气与护理用途，香氛运输条件与普通彩妆有所不同。"
+          }
+        ],
+        "sources": [
+          {
+            "id": "F4",
+            "title": "Flower Knows官方国际商城与产品目录",
+            "url": "https://flowerknows.co/",
+            "type": "official",
+            "accessed_on": "2026-10-19"
+          },
+          {
+            "id": "F5",
+            "title": "Flower Knows — Shipping Policy",
+            "url": "https://flowerknows.co/pages/international-shipping-policy",
+            "type": "official",
+            "accessed_on": "2026-10-19"
+          },
+          {
+            "id": "F8",
+            "title": "Flower Knows Marks 10 Year Anniversary with Limited-Time U.S. Retail Expansion",
+            "url": "https://www.prnewswire.com/news-releases/flower-knows-marks-10-year-anniversary-with-limited-time-us-retail-expansion-into-ulta-beauty-store-nationwide-alongside-blockbuster-experiential-brand-moments-302886993.html",
+            "type": "official_news",
+            "accessed_on": "2026-10-19",
+            "published_at": "2026-09-23"
+          }
+        ]
+      },
+      "before": "底妆、眼妆、唇妆分别列主品类；香氛与手部护理合列，美妆工具、配件与礼盒合列。",
+      "recommended": "主类采用彩妆、香氛、护肤、美妆工具及配件；底妆、眼妆、唇妆及不同妆效在彩妆描述展开，护手霜归护肤。礼盒是组合形式，不单独作为主营类别。",
+      "reason": "使用部位与妆效属于彩妆内部差异；香氛、护理和上妆工具的用途不同，合并时不能遮蔽这些范围。",
+      "exception": "只保留本次资料核实的商品，不把历史护手霜等范围推定为各市场当前供应；若配件包含独立饰品用途，在描述中分清，必要时单列。",
+      "expected_action": "合并彩妆部位分支，分清香氛、护理与工具，保留产品范围而非压缩条目数。",
+      "judgments": [
+        {
+          "part": "底妆、眼妆、唇妆的合并",
+          "assessment": "默认展示口径"
+        },
+        {
+          "part": "香氛与手部护理用途混列",
+          "assessment": "默认展示口径"
+        }
+      ]
     }
   ]
 }
