@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "updated_on": "2026-10-26",
   "purpose": "分类编辑的历史案例；不是公司现状数据库，也不是新的研究提示词。",
   "usage": "先读索引，只取相关案例。主要商品类别按默认展示口径处理；明确问题、编辑建议、待核实及正向保留分别判断，案例不能代替本次来源。",
@@ -14,29 +14,13 @@
       "assessment": "明确问题",
       "origin": {
         "company": "宇树科技",
-        "archive": "results.zip",
-        "member": "results/2026-10-19_03-05/json/003_宇树科技.json",
-        "sha256": "9c972c6e21d025563ea83d9c1aa8a22e7ff83df553db7c61c5a3511994832450",
         "research_as_of": "2026-10-19",
         "evidence": [
-          {
-            "pointer": "/business/brands/0/products/2/category",
-            "original": "人形机器人"
-          },
-          {
-            "pointer": "/business/brands/0/products/3/category",
-            "original": "研究型集成人形平台"
-          },
-          {
-            "pointer": "/business/brands/0/products/0/category",
-            "original": "消费及教育四足机器人"
-          },
-          {
-            "pointer": "/business/brands/0/products/1/category",
-            "original": "工业四足及轮足机器人"
-          }
-        ],
-        "sources": []
+          "人形机器人",
+          "研究型集成人形平台",
+          "消费及教育四足机器人",
+          "工业四足及轮足机器人"
+        ]
       },
       "before": "人形机器人与研究型集成人形平台并列。",
       "recommended": "主类保留四足及轮足机器人、人形机器人等不同形态；消费、教育和工业场景放描述，H2 Plus并入人形机器人，保留合作配置及计划供应状态。",
@@ -54,37 +38,15 @@
       "assessment": "默认展示口径",
       "origin": {
         "company": "西啡科技",
-        "archive": "results.zip",
-        "member": "results/2026-10-19_03-05/json/001_西啡科技.json",
-        "sha256": "e0b995469a40ee781e23fa07d194c1bec976328526912578b6e917d35f0250fe",
         "research_as_of": "2026-10-19",
         "evidence": [
-          {
-            "pointer": "/business/brands/0/products/0/category",
-            "original": "家庭及酒店胶囊咖啡机"
-          },
-          {
-            "pointer": "/business/brands/0/products/1/category",
-            "original": "办公及商业胶囊咖啡机"
-          },
-          {
-            "pointer": "/business/brands/0/products/2/category",
-            "original": "便携胶囊咖啡机"
-          },
-          {
-            "pointer": "/business/brands/0/products/3/category",
-            "original": "奶泡机"
-          },
-          {
-            "pointer": "/business/brands/0/products/4/category",
-            "original": "气泡水机"
-          },
-          {
-            "pointer": "/business/brands/0/products/5/category",
-            "original": "咖啡附件"
-          }
-        ],
-        "sources": []
+          "家庭及酒店胶囊咖啡机",
+          "办公及商业胶囊咖啡机",
+          "便携胶囊咖啡机",
+          "奶泡机",
+          "气泡水机",
+          "咖啡附件"
+        ]
       },
       "before": "家庭酒店、办公商用、便携胶囊咖啡机各占一个主要品类。",
       "recommended": "先以咖啡机、奶泡机、气泡水机、咖啡配件概括，再检查重要商品是否遗漏；家用、酒店、办公、便携及胶囊冲煮差异放描述，系列和机型放对应字段。",
@@ -102,25 +64,12 @@
       "assessment": "明确问题",
       "origin": {
         "company": "名创优品",
-        "archive": "results.zip",
-        "member": "results/2026-10-19_16-25/json/004_名创优品.json",
-        "sha256": "1e0240d9e3437fdcc02926c44aac32f7352c8f2feca91fad451b116d4ab96c11",
         "research_as_of": "2026-10-19",
         "evidence": [
-          {
-            "pointer": "/business/brands/0/products/1/category",
-            "original": "包袋、文具及家居日用品"
-          },
-          {
-            "pointer": "/business/brands/0/products/2/category",
-            "original": "美妆个护、香氛及其他生活品类"
-          },
-          {
-            "pointer": "/business/brands/0/products/2/description",
-            "original": "美国目录还经营美妆个护、香氛、电子配件、食品饮料和宠物相关商品，各市场以当地门店实际类别为准。"
-          }
-        ],
-        "sources": []
+          "包袋、文具及家居日用品",
+          "美妆个护、香氛及其他生活品类",
+          "美国目录还经营美妆个护、香氛、电子配件、食品饮料和宠物相关商品，各市场以当地门店实际类别为准。"
+        ]
       },
       "before": "包袋、文具、家居合成一类；美妆香氛及其他又包住电子配件、食品饮料和宠物用品。",
       "recommended": "将已读目录支持的包袋、文具、家居用品、美妆个护、香氛、电子配件、食品饮料、宠物用品等主要类别分别呈现；IP、款式、规格和单个SKU放描述。",
@@ -138,45 +87,17 @@
       "assessment": "编辑建议与明确问题",
       "origin": {
         "company": "鹰角网络",
-        "archive": "results.zip",
-        "member": "results/2026-10-20_26-30/json/004_鹰角网络.json",
-        "sha256": "f1625f5628ea11e503ccf752d606e97d1d919ff092e365ee75edaad8de0675cc",
         "research_as_of": "2026-10-20",
         "evidence": [
-          {
-            "pointer": "/business/brands/0/name",
-            "original": "HYPERGRYPH"
-          },
-          {
-            "pointer": "/business/brands/1/name",
-            "original": "GRYPHLINE"
-          },
-          {
-            "pointer": "/business/brands/2/name",
-            "original": "COREBLAZER"
-          },
-          {
-            "pointer": "/business/brands/3/name",
-            "original": "Monster Siren Records（MSR／塞壬唱片）"
-          },
-          {
-            "pointer": "/business/brands/1/products/3/category",
-            "original": "玩家社区与IP商品"
-          },
-          {
-            "pointer": "/business/brands/1/products/0/category",
-            "original": "多平台角色扮演游戏"
-          },
-          {
-            "pointer": "/business/brands/1/products/1/category",
-            "original": "买断制移动角色扮演游戏"
-          },
-          {
-            "pointer": "/business/brands/1/products/2/category",
-            "original": "多人合作冒险游戏"
-          }
-        ],
-        "sources": []
+          "HYPERGRYPH",
+          "GRYPHLINE",
+          "COREBLAZER",
+          "Monster Siren Records（MSR／塞壬唱片）",
+          "玩家社区与IP商品",
+          "多平台角色扮演游戏",
+          "买断制移动角色扮演游戏",
+          "多人合作冒险游戏"
+        ]
       },
       "before": "研发、发行、投资和音乐品牌平铺；玩家社区与IP实体商品合列。",
       "recommended": "保留有证据的品牌并说明研发、发行、投资及音乐角色；同品牌不同游戏类型、平台和收费方式收拢为电子游戏，作品放代表产品；玩家社区软件与实体IP商品分开，商品种类在描述中保持可辨。",
@@ -204,25 +125,12 @@
       "assessment": "待核实",
       "origin": {
         "company": "道旅科技",
-        "archive": "results.zip",
-        "member": "results/2026-10-19_10/json/001_道旅科技.json",
-        "sha256": "016a4694caae6f6fa66e7c02e3758a91bffc0e6ed600110289cec468e332816c",
         "research_as_of": "2026-10-19",
         "evidence": [
-          {
-            "pointer": "/business/brands/2/name",
-            "original": "Dida Engage"
-          },
-          {
-            "pointer": "/business/brands/2/description",
-            "original": "面向旅游供应商与销售商的行业活动系列，包含客源市场本地交流、酒店伙伴活动和年度全球会议。"
-          },
-          {
-            "pointer": "/business/brands/0/products/0/category",
-            "original": "酒店分销"
-          }
-        ],
-        "sources": []
+          "Dida Engage",
+          "面向旅游供应商与销售商的行业活动系列，包含客源市场本地交流、酒店伙伴活动和年度全球会议。",
+          "酒店分销"
+        ]
       },
       "before": "Dida Engage定义为行业活动系列，但列作与主品牌并列的品牌。",
       "recommended": "核实官方明确称谓；证据未充分呈现时作为主品牌下活动系列保留，证实为服务品牌后可单列并注明所属。",
@@ -240,30 +148,18 @@
       "assessment": "待核实",
       "origin": {
         "company": "影目科技",
-        "archive": "results.zip",
-        "member": "results/2026-10-19_01-02/json/001_影目科技.json",
-        "sha256": "348da1d9c6858790f8545d3be88e97b6228f1995fc43bf3327952986f2a4b35e",
         "research_as_of": "2026-10-19",
         "evidence": [
-          {
-            "pointer": "/business/brands/0/services/0/name",
-            "original": "AIR3开发者资源与文档支持"
-          }
+          "AIR3开发者资源与文档支持"
         ],
         "sources": [
           {
-            "id": "I9",
             "title": "INMO国际支持中心",
-            "url": "https://support.inmoxr.com/",
-            "type": "official",
-            "accessed_on": "2026-10-19"
+            "url": "https://support.inmoxr.com/"
           },
           {
-            "id": "I10",
             "title": "INMOXR官方AIR3 Unity SDK",
-            "url": "https://github.com/INMOXR/air3-unity-sdk",
-            "type": "official",
-            "accessed_on": "2026-10-19"
+            "url": "https://github.com/INMOXR/air3-unity-sdk"
           }
         ]
       },
@@ -283,36 +179,17 @@
       "assessment": "默认展示口径与待核实",
       "origin": {
         "company": "快乐柠檬",
-        "archive": "results.zip",
-        "member": "results/2026-10-19_11-15/json/001_快乐柠檬.json",
-        "sha256": "20ac5bbbea66e7938bf3b46e146ef9c0655064815b9ce798172832d234996ea0",
         "research_as_of": "2026-10-19",
         "evidence": [
-          {
-            "pointer": "/business/brands/0/products/0/category",
-            "original": "岩盐芝士茶"
-          },
-          {
-            "pointer": "/business/brands/0/products/3/category",
-            "original": "冰沙、柠檬冰饮与热茶"
-          },
-          {
-            "pointer": "/business/brands/0/services/2/name",
-            "original": "零售场景智能茶饮运营方案（美国示范项目）"
-          },
-          {
-            "pointer": "/business/brands/0/products/4/category",
-            "original": "鸡蛋仔小食"
-          }
+          "岩盐芝士茶",
+          "冰沙、柠檬冰饮与热茶",
+          "零售场景智能茶饮运营方案（美国示范项目）",
+          "鸡蛋仔小食"
         ],
         "sources": [
           {
-            "id": "H6",
             "title": "快乐柠檬「无限门店」进驻Walmart沃尔玛",
-            "url": "https://tcfa.org.tw/announce_detail.asp?id=9212879",
-            "type": "industry",
-            "accessed_on": "2026-10-19",
-            "published_at": "2026-03-18"
+            "url": "https://tcfa.org.tw/announce_detail.asp?id=9212879"
           }
         ]
       },
@@ -342,31 +219,16 @@
       "assessment": "正向保留",
       "origin": {
         "company": "内外",
-        "archive": "results.zip",
-        "member": "results/2026-10-19_16-25/json/002_内外.json",
-        "sha256": "e2e2f3e8c903b29f1f7789448893dfebd21c59c9187a8412fd4cb2587a13d389",
         "research_as_of": "2026-10-19",
         "evidence": [
-          {
-            "pointer": "/business/brands/0/name",
-            "original": "NEIWAI"
-          },
-          {
-            "pointer": "/business/brands/1/name",
-            "original": "NEIWAI ACTIVE"
-          },
-          {
-            "pointer": "/business/brands/1/description",
-            "original": "内外旗下独立运动品牌，将身体活动需求应用于运动服饰，国际站有明确联名商品。"
-          }
+          "NEIWAI",
+          "NEIWAI ACTIVE",
+          "内外旗下独立运动品牌，将身体活动需求应用于运动服饰，国际站有明确联名商品。"
         ],
         "sources": [
           {
-            "id": "S1",
             "title": "NEIWAI内外品牌介绍与发展历程",
-            "url": "https://neiwai.life/pages/jianjie-cn1",
-            "type": "official",
-            "accessed_on": "2026-10-19"
+            "url": "https://neiwai.life/pages/jianjie-cn1"
           }
         ]
       },
@@ -386,29 +248,13 @@
       "assessment": "正向保留",
       "origin": {
         "company": "深度求索",
-        "archive": "results.zip",
-        "member": "results/2026-10-20_26-30/json/002_深度求索.json",
-        "sha256": "0703b16c9454d5a01279cd176d9d32c2144ad42f5dd76d4f18a96d995dd08b95",
         "research_as_of": "2026-10-20",
         "evidence": [
-          {
-            "pointer": "/business/brands/0/products/0/category",
-            "original": "模型与开放权重"
-          },
-          {
-            "pointer": "/business/brands/0/products/1/category",
-            "original": "官方对话应用"
-          },
-          {
-            "pointer": "/business/brands/0/products/2/category",
-            "original": "智能体桌面软件"
-          },
-          {
-            "pointer": "/business/brands/0/services/0/name",
-            "original": "开发者API服务"
-          }
-        ],
-        "sources": []
+          "模型与开放权重",
+          "官方对话应用",
+          "智能体桌面软件",
+          "开发者API服务"
+        ]
       },
       "before": "模型与开放权重、对话应用、桌面软件列作产品，开发者API列作服务。",
       "recommended": "交付不同且有证据时保留；API及其同范围子接口可合并介绍，不重复计算相同调用服务。",
@@ -426,27 +272,15 @@
       "assessment": "正向保留",
       "origin": {
         "company": "康尔",
-        "archive": "results.zip",
-        "member": "results/2026-10-19_16-25/json/008_康尔.json",
-        "sha256": "6dcd457dab38a500d673c92efad2c6970d4beef0c970749e7d11eef617474b82",
         "research_as_of": "2026-10-19",
         "evidence": [
-          {
-            "pointer": "/business/brands/0/services/0/name",
-            "original": "OEM/ODM与自有品牌定制"
-          },
-          {
-            "pointer": "/business/brands/0/services/0/description",
-            "original": "面向通过资格确认的批发、租赁和企业合作方，提供专属设计、品牌标识、包装及定制产品线；按样品、起订量、生产周期及运输条款确认实际交付。"
-          }
+          "OEM/ODM与自有品牌定制",
+          "面向通过资格确认的批发、租赁和企业合作方，提供专属设计、品牌标识、包装及定制产品线；按样品、起订量、生产周期及运输条款确认实际交付。"
         ],
         "sources": [
           {
-            "id": "S4",
             "title": "Wholesale Program",
-            "url": "https://www.kingcamp.com/pages/wholesale-program",
-            "type": "official",
-            "accessed_on": "2026-10-19"
+            "url": "https://www.kingcamp.com/pages/wholesale-program"
           }
         ]
       },
@@ -466,45 +300,17 @@
       "assessment": "正向保留",
       "origin": {
         "company": "理邦仪器",
-        "archive": "results.zip",
-        "member": "results/2026-10-19_09/json/001_理邦仪器.json",
-        "sha256": "e7820b09a5a29c6ad79de0021196378c4be407a28d3833a071465547fb33341d",
         "research_as_of": "2026-10-19",
         "evidence": [
-          {
-            "pointer": "/business/brands/0/products/0/category",
-            "original": "即时检测与血气采血"
-          },
-          {
-            "pointer": "/business/brands/0/products/1/category",
-            "original": "血液分析与配套试剂"
-          },
-          {
-            "pointer": "/business/brands/0/products/2/category",
-            "original": "超声影像"
-          },
-          {
-            "pointer": "/business/brands/0/products/3/category",
-            "original": "病人监护与遥测"
-          },
-          {
-            "pointer": "/business/brands/0/products/4/category",
-            "original": "心电诊断与工作站"
-          },
-          {
-            "pointer": "/business/brands/0/products/5/category",
-            "original": "妇产科与盆底康复"
-          },
-          {
-            "pointer": "/business/brands/0/products/6/category",
-            "original": "动物健康"
-          },
-          {
-            "pointer": "/business/brands/0/products/7/category",
-            "original": "医疗设备信息连接"
-          }
-        ],
-        "sources": []
+          "即时检测与血气采血",
+          "血液分析与配套试剂",
+          "超声影像",
+          "病人监护与遥测",
+          "心电诊断与工作站",
+          "妇产科与盆底康复",
+          "动物健康",
+          "医疗设备信息连接"
+        ]
       },
       "before": "EDAN有八类覆盖不同临床用途、动物健康及设备连接的产品。",
       "recommended": "先尝试用主要商品类别和描述完整表达，再保留无法合并表达的临床用途、动物健康和独立信息交付；不压成单一医疗设备，也不要求固定八类。",
@@ -522,29 +328,13 @@
       "assessment": "明确问题",
       "origin": {
         "company": "峰飞航空",
-        "archive": "results.zip",
-        "member": "results/2026-10-19_06-08/json/002_峰飞航空.json",
-        "sha256": "7149fe80aee1d19c7181660e4887dd0494e4104914314f56ceb37c8199802dbd",
         "research_as_of": "2026-10-19",
         "evidence": [
-          {
-            "pointer": "/business/brands/0/products/0/category",
-            "original": "无人货运及消防eVTOL"
-          },
-          {
-            "pointer": "/business/brands/0/products/1/category",
-            "original": "载人eVTOL"
-          },
-          {
-            "pointer": "/business/brands/0/products/2/category",
-            "original": "大吨位eVTOL研发平台"
-          },
-          {
-            "pointer": "/business/brands/0/products/4/category",
-            "original": "水上起降与能源配套平台"
-          }
-        ],
-        "sources": []
+          "无人货运及消防eVTOL",
+          "载人eVTOL",
+          "大吨位eVTOL研发平台",
+          "水上起降与能源配套平台"
+        ]
       },
       "before": "货运、载人与大吨位研发平台平级分类。",
       "recommended": "航空器主类按稳定用途或形态统一概括，平台、载荷与研发阶段放描述；独立起降与能源设施可保留。",
@@ -563,58 +353,27 @@
       "assessment": "默认展示口径",
       "origin": {
         "company": "花知晓",
-        "archive": "results.zip",
-        "member": "results/2026-10-19_11-15/json/003_花知晓.json",
-        "sha256": "bb4f2c4c1f23d840ce9cb6aa5dc285be4ff88ddc6a5a0695e48808dc101e1506",
         "research_as_of": "2026-10-19",
         "evidence": [
-          {
-            "pointer": "/business/brands/0/products/0/category",
-            "original": "底妆、腮红与面部修饰"
-          },
-          {
-            "pointer": "/business/brands/0/products/1/category",
-            "original": "眼妆"
-          },
-          {
-            "pointer": "/business/brands/0/products/2/category",
-            "original": "唇妆"
-          },
-          {
-            "pointer": "/business/brands/0/products/3/category",
-            "original": "香氛与手部护理"
-          },
-          {
-            "pointer": "/business/brands/0/products/4/category",
-            "original": "美妆工具、配件与礼盒"
-          },
-          {
-            "pointer": "/business/brands/0/products/3/description",
-            "original": "以香水、固体香氛和护手霜延伸彩妆之外的香气与护理用途，香氛运输条件与普通彩妆有所不同。"
-          }
+          "底妆、腮红与面部修饰",
+          "眼妆",
+          "唇妆",
+          "香氛与手部护理",
+          "美妆工具、配件与礼盒",
+          "以香水、固体香氛和护手霜延伸彩妆之外的香气与护理用途，香氛运输条件与普通彩妆有所不同。"
         ],
         "sources": [
           {
-            "id": "F4",
             "title": "Flower Knows官方国际商城与产品目录",
-            "url": "https://flowerknows.co/",
-            "type": "official",
-            "accessed_on": "2026-10-19"
+            "url": "https://flowerknows.co/"
           },
           {
-            "id": "F5",
             "title": "Flower Knows — Shipping Policy",
-            "url": "https://flowerknows.co/pages/international-shipping-policy",
-            "type": "official",
-            "accessed_on": "2026-10-19"
+            "url": "https://flowerknows.co/pages/international-shipping-policy"
           },
           {
-            "id": "F8",
             "title": "Flower Knows Marks 10 Year Anniversary with Limited-Time U.S. Retail Expansion",
-            "url": "https://www.prnewswire.com/news-releases/flower-knows-marks-10-year-anniversary-with-limited-time-us-retail-expansion-into-ulta-beauty-store-nationwide-alongside-blockbuster-experiential-brand-moments-302886993.html",
-            "type": "official_news",
-            "accessed_on": "2026-10-19",
-            "published_at": "2026-09-23"
+            "url": "https://www.prnewswire.com/news-releases/flower-knows-marks-10-year-anniversary-with-limited-time-us-retail-expansion-into-ulta-beauty-store-nationwide-alongside-blockbuster-experiential-brand-moments-302886993.html"
           }
         ]
       },

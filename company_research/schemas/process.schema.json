@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "独立调研过程输入",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "artifact_kind": {
+      "const": "company_research_process"
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "research_as_of": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "research_process": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "not": {
+                    "const": "-"
+                  }
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              }
+            },
+            "required": [
+              "topic",
+              "text",
+              "source_ids"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "source_notes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "locator": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "excerpts": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "not": {
+                    "const": "-"
+                  }
+                }
+              },
+              "excerpt_note": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "limitations": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              }
+            },
+            "required": [
+              "source_id",
+              "locator",
+              "excerpts",
+              "summary",
+              "limitations"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "cross_checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "resolution": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "not": {
+                    "const": "-"
+                  }
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              }
+            },
+            "required": [
+              "topic",
+              "description",
+              "resolution",
+              "source_ids"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "area": {
+                "enum": [
+                  "basic_info",
+                  "business",
+                  "global_presence",
+                  "developments"
+                ]
+              },
+              "checked": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "findings": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "not": {
+                    "const": "-"
+                  }
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "area",
+              "checked",
+              "findings",
+              "source_ids"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "not": {
+                    "const": "-"
+                  }
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "topic",
+              "description",
+              "source_ids"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "failed_sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https?://[^\\s/@?#]+(?:[/?#][^\\s]*)?$"
+              },
+              "attempted_on": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              },
+              "handling": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "not": {
+                  "const": "-"
+                }
+              }
+            },
+            "required": [
+              "url",
+              "attempted_on",
+              "reason",
+              "handling"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "summary",
+        "source_notes",
+        "cross_checks",
+        "coverage",
+        "limitations",
+        "failed_sources"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "artifact_kind",
+    "task_id",
+    "research_as_of",
+    "research_process"
+  ],
+  "additionalProperties": false
+}

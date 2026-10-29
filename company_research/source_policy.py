@@ -112,6 +112,7 @@ def result_sanitizer(material=''):
         # Failure snapshots also contain malformed drafts. Protect known private
         # cards without repairing their invalid container or identifier shapes.
         private = []
+        unknown_sources = sources is None
 
         def collect(item):
             if isinstance(item, dict):
@@ -132,7 +133,7 @@ def result_sanitizer(material=''):
 
         def protect(item):
             if isinstance(item, dict):
-                if 'source_id' in item and item['source_id'] in private:
+                if 'source_id' in item and (unknown_sources or item['source_id'] in private):
                     return supplementary_note(item['source_id'])
                 return {key: protect(child) for key, child in item.items()}
             if isinstance(item, list):

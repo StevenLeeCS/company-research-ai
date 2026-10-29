@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "company-research-toolkit"
-version = "0.10.12"
+version = "1.1.5"
 description = "Local-agent company overseas-business research toolkit"
 requires-python = ">=3.11"
 dependencies = ["jsonschema==4.26.0"]
@@ -19,4 +19,4 @@ include-package-data = false
 include = ["company_research*"]
 
 [tool.setuptools.package-data]
-company_research = ["schemas/task.schema.json", "schemas/profile.schema.json", "schemas/publication.schema.json", "prompts/research.md", "references/classification-index.md", "references/classification-cases.json", "assets/profile.html", "assets/profile.css"]
+company_research = ["schemas/task.schema.json", "schemas/profile.schema.json", "schemas/publication.schema.json", "schemas/process.schema.json", "schemas/process-publication.schema.json", "prompts/research.md", "references/classification-index.md", "references/classification-cases.json", "assets/profile.html", "assets/profile.css"]

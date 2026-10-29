@@ -2,7 +2,7 @@
   "type": "object",
   "properties": {
     "schema_version": {
-      "const": "0.2"
+      "const": "0.4"
     },
     "task_id": {
       "type": "string",
@@ -161,7 +161,7 @@
           ]
         },
         "report_template": {
-          "const": "core-v2"
+          "const": "core-v4"
         }
       },
       "required": [

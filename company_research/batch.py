@@ -117,10 +117,11 @@ def prepare_batch(source, *, kind, out_dir=None, as_of=None, encoding='utf-8-sig
             entry['task'] = f'records/{identifier}/task/task.json'
             entry['task_id'] = task['task_id']
             entry['result'] = f'records/{identifier}/research-result.json'
+            entry['process'] = f'records/{identifier}/research-process.json'
             for name, text in task_contents(task, prompt_path=prompt_reference, prompt_revision=revision).items():
                 contents[f'records/{identifier}/task/{name}'] = text
         records.append(entry)
-    manifest = {'schema_version': '1.0', 'artifact_kind': 'company_research_batch',
+    manifest = {'schema_version': '2.0', 'artifact_kind': 'company_research_batch',
                 'research_as_of': cutoff.isoformat(), 'source': reference,
                 'prompt_revision': revision, 'prompt_path': prompt_reference,
                 'rows': records, 'summary': summary(records)}
@@ -147,8 +148,8 @@ def prepare_batch(source, *, kind, out_dir=None, as_of=None, encoding='utf-8-sig
     protected = [source] + ([prompt_file] if prompt_file else []) + ([supplementary_file] if supplementary_file else [])
     shared_prompt = store_shared_prompt(root, manifest, prompt, protected)
     artifacts = publish_files(root, contents, protected + [shared_prompt], nested=True)
-    for directory in ('json', 'html', 'records'):
-        (root / directory).mkdir(exist_ok=True)
+    for directory in ('json', 'html', 'process/json', 'process/html', 'records'):
+        (root / directory).mkdir(parents=True, exist_ok=True)
     ready = any(row['status'] == 'pending' for row in records)
     warnings = [{'code': 'duplicate_company' if row['status'] == 'duplicate' else 'invalid_company_row',
                  'path': f"record[{row['record_number']}]", 'message': row['error']}
@@ -164,7 +165,7 @@ def load_batch(path):
     if path.name != 'batch.json' or path.resolve().parent != root:
         raise TaskError('invalid_batch', path, '请提供批次目录内的 batch.json。')
     manifest = read_json(path)
-    valid = (manifest.get('schema_version') == '1.0' and manifest.get('artifact_kind') == 'company_research_batch'
+    valid = (manifest.get('schema_version') == '2.0' and manifest.get('artifact_kind') == 'company_research_batch'
              and isinstance(manifest.get('rows'), list) and bool(manifest['rows']))
     if not valid:
         raise TaskError('invalid_batch', path, '批次清单格式错误。')
@@ -185,7 +186,8 @@ def load_batch(path):
                     or row['record_number'] < 1 or not isinstance(row.get('task_id'), str)):
                 raise TaskError('invalid_batch', path, '公司任务关联不完整。')
             for key, expected in [('task', f"records/{row['id']}/task/task.json"),
-                                  ('result', f"records/{row['id']}/research-result.json")]:
+                                  ('result', f"records/{row['id']}/research-result.json"),
+                                  ('process', f"records/{row['id']}/research-process.json")]:
                 if row.get(key) != expected or not (root / expected).resolve().is_relative_to(root):
                     raise TaskError('invalid_batch', path, '任务文件必须位于本公司的批次目录内。')
     prompt = batch_prompt_path(root, manifest)
@@ -224,7 +226,7 @@ def export_batch(path):
     for row in manifest['rows']:
         if row['status'] in ('duplicate', 'invalid'):
             continue
-        task_path, result_path = root / row['task'], root / row['result']
+        task_path, result_path, process_path = root / row['task'], root / row['result'], root / row['process']
         if not result_path.exists() and row['status'] == 'pending':
             continue
         check, task = None, None
@@ -237,24 +239,25 @@ def export_batch(path):
                     or task.get('reference') != expected_reference
                     or task.get('research_as_of') != manifest.get('research_as_of')):
                 raise TaskError('batch_task_mismatch', task_path, '任务与批次公司、原始输入或日期不一致，请使用对应公司的任务和研究结果。')
-            task, profile, check = check_result(task_path, result_path)
+            task, profile, document, check = check_result(task_path, result_path, process_path)
             warnings.extend(check['warnings'])
             if not check['ok']:
                 raise TaskError('invalid_research_result', result_path, '研究未通过校验。')
-            flat, public_errors = public_contents(profile)
+            flat, public_errors = public_contents(profile, document)
             if public_errors:
                 check['ok'] = False
                 check['errors'].extend(public_errors)
                 raise TaskError('invalid_research_result', result_path, '公开资料未通过校验。')
             identifier = row['id']
             names = {'profile.json': f'json/{identifier}.json', 'profile.html': f'html/{identifier}.html',
+                     'process.json': f'process/json/{identifier}.json', 'process.html': f'process/html/{identifier}.html',
                      'research-record.json': f'records/{identifier}/research-record.json'}
             contents = {names[name]: text for name, text in flat.items()}
             validation_name = f'records/{identifier}/validation.json'
             check['artifacts'] = {name: str(root / relative) for name, relative in names.items()}
             check['artifacts']['validation.json'] = str(root / validation_name)
             contents[validation_name] = dumped(check)
-            protected = [task_path, result_path, task['reference']['input_path'], root / 'batch.json', batch_prompt_path(root, manifest)]
+            protected = [task_path, result_path, process_path, task['reference']['input_path'], root / 'batch.json', batch_prompt_path(root, manifest)]
             published = publish_unchanged_or_new(root, contents, protected)
             row['artifacts'] = {name: relative for name, relative in names.items()}
             row['artifacts']['validation.json'] = validation_name
@@ -273,11 +276,20 @@ def export_batch(path):
             material = task.get('supplementary_material', '') if isinstance(task, dict) else ''
             material = material if isinstance(material, str) else ''
             try:
-                content = result_path.read_bytes().decode('utf-8-sig', 'replace') if result_path.is_file() else ''
-            except OSError:
-                content = ''
+                draft = read_json(result_path)
+                content = dumped(draft)
+            except (OSError, TaskError):
+                draft = {}
+                content = '[正文无法安全解析或读取；诊断不保存未清理原文，原文件仍保留。]'
             clean = result_sanitizer(material)({'error': failure, 'model_content': content})
             failure = dict(clean['error'], model_content=clean['model_content'])
+            try:
+                process_content = read_json(process_path)
+            except (OSError, TaskError):
+                failure['process_content'] = '[过程无法安全解析或读取；诊断不保存未清理原文，原文件仍保留。]'
+            else:
+                clean_process = result_sanitizer(material)({'research_process': process_content, 'sources': draft.get('sources')})
+                failure['process_content'] = dumped(clean_process['research_process'])
             errors.extend(failure['errors'])
             try:
                 error_name, index = 'failure-01.json', 1
@@ -289,7 +301,7 @@ def export_batch(path):
                         pass
                     index += 1
                     error_name = f'failure-{index:02d}.json'
-                diagnostic_protected = [task_path, result_path, root / 'batch.json', manifest['source']['input_path']]
+                diagnostic_protected = [task_path, result_path, process_path, root / 'batch.json', manifest['source']['input_path']]
                 publish_unchanged_or_new(root, {f'records/{row["id"]}/{error_name}': dumped(failure)}, diagnostic_protected)
                 row['last_failure'] = f'records/{row["id"]}/{error_name}'
             except (TaskError, OSError) as diagnostic_error:
@@ -298,7 +310,7 @@ def export_batch(path):
     manifest['summary'] = summary(manifest['rows'])
     # Source and task paths are protected even for the mutable batch progress file.
     protected = [batch_prompt_path(root, manifest)]
-    protected.extend(root / row[key] for row in manifest['rows'] for key in ('task', 'result') if row.get(key))
+    protected.extend(root / row[key] for row in manifest['rows'] for key in ('task', 'result', 'process') if row.get(key))
     source = manifest.get('source', {}).get('input_path')
     if source:
         protected.append(source)

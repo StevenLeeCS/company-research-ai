@@ -6,8 +6,9 @@ import json
 from string import Template
 from urllib.parse import urlsplit
 
+from . import __version__
 from .publication import publishable_profile
-from .process_render import render_process
+from .report_template import fixed_metric_display, metric_annotations, reader_metric_scope, country_examples, REGION_COUNTRY_LIMIT
 from .source_policy import SOURCE_GROUPS, SOURCE_GROUP_LABELS, SOURCE_TYPE_LABELS
 
 TEMPLATE_VERSION = 'company-report'
@@ -49,7 +50,10 @@ def _value(item):
         display = '是' if value else '否'
     else:
         display = str(value)
-    if item.get('display'):
+    fixed = fixed_metric_display(item)
+    if fixed is not None:
+        display = fixed
+    elif item.get('display'):
         display = item['display']
     elif item.get('unit'):
         display += ' ' + item['unit']
@@ -58,17 +62,10 @@ def _value(item):
              '<': ('少于', '不足', '<'), '<=': ('至多', '不超过', '<='), '~': ('约', '大约', '~')}
     if operator and operator != '=' and not any(word in display for word in words.get(operator, ())):
         display = operator + display
-    context = []
-    if item.get('as_of') and item['as_of'] not in display:
-        context.append('截至 ' + item['as_of'])
-    if item.get('period'):
-        period = item['period']
-        year = period['start'][:4]
-        full = period['start'] == year + '-01-01' and period['end'] == year + '-12-31'
-        if not (full and year in display + item['label']):
-            context.append(year + ' 年' if full else period['start'] + ' 至 ' + period['end'])
-    if item.get('scope') and item['scope'] not in display + item['label']:
-        context.append(item['scope'])
+    scope = reader_metric_scope(item)
+    context = [note for note in metric_annotations(item) if note != '非完整覆盖名单' or note not in scope]
+    if scope and scope not in display + item['label']:
+        context.append(scope)
     return display, ' · '.join(context)
 
 
@@ -123,53 +120,54 @@ def render_html(profile):
             for primary, children in grouped.items())
 
     def service_cards(items):
-        return '<div class="card-grid">' + ''.join('<article class="business-card"><h5>' + _text(item['name'])
+        return '<div class="card-grid">' + ''.join('<article class="business-card"><h5>' + (_link(item.get('website'), item['name']) or _text(item['name']))
             + (citations(item['source_ids']) if item['description'] == '-' else '')
-            + '</h5>' + paragraph(item, 'description') + _link(item.get('website'), '服务官网') + '</article>'
+            + '</h5>' + paragraph(item, 'description') + '</article>'
             for item in items) + '</div>'
 
     business = ['<div class="prose">' + paragraphs('business') + '</div>'] if profile['business']['paragraphs'] else []
     for brand in profile['business'].get('brands', []):
         body = '<article class="brand"><div class="brand-heading"><h3>' + _text(brand['name'])
-        body += (citations(brand['source_ids']) if brand['description'] == '-' else '') + '</h3>' + _link(brand.get('website'), '品牌官网') + '</div>'
+        body += (citations(brand['source_ids']) if brand['description'] == '-' else '') + '</h3>' + _link(brand.get('website'), '品牌资料') + '</div>'
         body += industries(brand['industries']) + '<div class="prose">' + paragraph(brand, 'description') + '</div>'
         if brand['products']:
             body += '<h4>主要产品</h4><div class="card-grid">'
             for product in brand['products']:
-                body += '<article class="business-card"><h5>' + _text(product['category'])
+                body += '<article class="business-card"><h5>' + (_link(product.get('website'), product['category']) or _text(product['category']))
                 body += (citations(product['source_ids']) if product['description'] == '-' else '') + '</h5>' + paragraph(product, 'description')
                 details = []
                 for key, label in [('series', '主要系列'), ('representative_products', '代表产品')]:
                     if product[key]:
-                        details.append('<div><dt>' + label + '</dt><dd>' + _text('、'.join(product[key])) + '</dd></div>')
+                        values = (_text('、'.join(product[key])) if key == 'series' else '、'.join(
+                            _text(item['name']) for item in product[key]))
+                        details.append('<div><dt>' + label + '</dt><dd>' + values + '</dd></div>')
                 if details:
                     body += '<dl class="product-details">' + ''.join(details) + '</dl>'
-                body += _link(product.get('website'), '产品官网') + '</article>'
+                body += '</article>'
             body += '</div>'
-        else:
-            body += '<h4>主要产品</h4><p>-</p>'
         if brand['services']:
             body += '<h4>主要服务</h4>' + service_cards(brand['services'])
-        else:
-            body += '<h4>主要服务</h4><p>-</p>'
         business.append(body + '</article>')
     if profile['business'].get('services'):
         business.append('<div class="company-services"><h3>公司服务</h3>' + service_cards(profile['business']['services']) + '</div>')
     section(3, 'business', '品牌、产品与服务', ''.join(business) or '<p>-</p>')
 
     global_body = '<div class="prose">' + paragraphs('global_presence') + '</div>' if profile['global_presence']['paragraphs'] else ''
-    offices = profile['global_presence'].get('office_count')
-    if offices:
-        display, context = _value(dict(offices, label='办公室数量'))
-        global_body += '<p class="office-count">办公室数量：' + _text(display) + citations(offices['source_ids'])
-        if context:
-            global_body += '<small>' + _text(context) + '</small>'
-        global_body += '</p>'
-    regions = profile['global_presence']['office_regions']
-    if regions:
-        global_body += '<h3 class="subheading">主要办公地</h3><div class="region-grid">' + ''.join(
-            '<article class="region"><h4>' + _text(region['region']) + '</h4><p>' + _text('、'.join(region['countries']))
-            + citations(region['source_ids']) + '</p></article>' for region in regions) + '</div>'
+    for group, title in [('market_regions', '全球市场覆盖'), ('operating_regions', '办公地、工厂与仓库')]:
+        regions = [row for row in profile['global_presence'][group] if row['countries'] and row['countries'] != ['-']]
+        if not regions:
+            continue
+        cards = []
+        for row in regions:
+            shown = country_examples(row, 'countries', REGION_COUNTRY_LIMIT)
+            notes = (['展示部分国家/地区'] if len(shown) < len(row['countries']) else [])
+            if row.get('coverage') == 'partial':
+                notes.append('非完整覆盖名单')
+            note = '（' + '，'.join(notes) + '）' if notes else ''
+            cards.append('<article class="region"><h4>' + _text(row['region']) + '</h4><p>'
+                         + _text('、'.join(shown)) + citations(row['source_ids']) + '</p>'
+                         + ('<small>' + note + '</small>' if note else '') + '</article>')
+        global_body += '<h3 class="subheading">' + title + '</h3><div class="region-grid">' + ''.join(cards) + '</div>'
     section(4, 'global', '海外布局', global_body or '<p>-</p>')
 
     news = []
@@ -239,7 +237,7 @@ def render_html(profile):
     template = Template(package.joinpath('profile.html').read_text(encoding='utf-8'))
     return template.substitute(title=_text(name + '｜企业百科'), description=_text(description),
         css=package.joinpath('profile.css').read_text(encoding='utf-8'), hero=hero,
-        navigation=''.join(f'<a href="#{identifier}">{title}</a>' for identifier, title, _ in sections) + '<a href="#sources">资料来源</a><a href="#research-process">调研过程</a>',
+        navigation=''.join(f'<a href="#{identifier}">{title}</a>' for identifier, title, _ in sections) + '<a href="#sources">资料来源</a>',
         sections=''.join(body for _, _, body in sections), sources=source_body,
-        research_process=render_process(profile, _text, _link, citations),
-        date=_text(profile['research_as_of']), structured_data=structured_json, template_version=TEMPLATE_VERSION)
+        date=_text(profile['research_as_of']), structured_data=structured_json,
+        template_version=_text(TEMPLATE_VERSION + '; company-research-toolkit/' + __version__))

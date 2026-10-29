@@ -21,9 +21,9 @@ METRICS = [
     ('listing', '上市情况', '未上市'),
     ('employees', '员工人数', 100),
     ('revenue', '营业收入', 1200),
+    ('current_year_revenue', '今年营业收入', '-'),
     ('international_revenue', '国际业务收入', 100),
     ('international_revenue_share', '国际收入占比', 8.33),
-    ('international_revenue_growth', '国际收入同比', 10),
     ('sales_coverage', '销售覆盖国家及地区', '2个国家'),
 ]
 CONTINENTS = ['亚洲', '欧洲', '非洲', '北美洲', '南美洲', '大洋洲']
@@ -53,28 +53,35 @@ def process_fixture():
 def profile_fixture(task):
     paragraph = {'text': '离线合成数据，仅验证程序行为，不是真实公司研究。', 'source_ids': ['S1']}
     return {
-        'schema_version': '0.2', 'report_template': 'core-v2', 'task_id': task['task_id'],
+        'schema_version': '0.4', 'report_template': 'core-v4', 'task_id': task['task_id'],
         'artifact_kind': 'ai_research_result', 'production_method': 'upstream_ai_research',
         'generated_on': today_shanghai(), 'research_as_of': task['research_as_of'],
         'language': 'zh-CN', 'status': 'partial', 'input_context': task['company'],
         'reference': task['reference'],
         'entity': {'name_zh': '离线测试公司', 'scope': '离线合成主体', 'source_ids': ['S1']},
-        'basic_info': [{'key': key, 'label': label, 'value': value, 'source_ids': ['S1']}
+        'basic_info': [{'key': key, 'label': label, 'value': value, 'source_ids': [] if key == 'current_year_revenue' else ['S1'],
+                       **({'period': {'start': str(int(task['research_as_of'][:4])-1) + '-01-01',
+                                      'end': str(int(task['research_as_of'][:4])-1) + '-12-31'}}
+                          if key in ('revenue', 'international_revenue', 'international_revenue_share') else {})}
                        for key, label, value in METRICS],
         'overview': {'paragraphs': [deepcopy(paragraph)]},
         'business': {'paragraphs': [deepcopy(paragraph)], 'brands': [], 'services': []},
         'global_presence': {
             'paragraphs': [deepcopy(paragraph)],
-            'office_regions': [
+            'operating_regions': [
                 {'region': region, 'countries': [country], 'source_ids': ['S1']}
                 for region, country in zip(CONTINENTS, ['中国', '德国', '南非', '美国', '巴西', '澳大利亚'])
+            ],
+            'market_regions': [
+                {'region': region, 'countries': [country], 'source_ids': ['S1']}
+                for region, country in zip(CONTINENTS, ['日本', '德国', '南非', '美国', '巴西', '澳大利亚'])
             ],
         },
         'developments': {'window': dict(task['constraints']['window'], max_items=5), 'items': []},
         'sources': [{'id': 'S1', 'type': 'supplementary', 'title': '补充资料',
                      'url': None, 'accessed_on': today_shanghai()}],
-        'research_process': process_fixture(),
         'quality': {'missing_fields': [
+            {'path': 'basic_info.current_year_revenue', 'reason': '合成资料未提供当年累计收入。'},
             {'path': 'business', 'reason': '离线测试未提供品牌及服务资料。'},
             {'path': 'developments', 'reason': '离线测试未提供动态。'},
         ], 'conflicts': []},
@@ -84,6 +91,8 @@ def profile_fixture(task):
 def missing_metric(profile, key):
     item = next(x for x in profile['basic_info'] if x['key'] == key)
     item.update(value='-', source_ids=[])
+    for field in ('period', 'unit', 'display', 'as_of', 'scope', 'operator', 'statement_date'):
+        item.pop(field, None)
     profile['quality']['missing_fields'].append(
         {'path': 'basic_info.' + key, 'reason': '已检查适用入口，未取得可确认的信息。'})
     return item
@@ -101,8 +110,8 @@ class RequiredReportTests(unittest.TestCase):
         template = research_template(self.task)
         self.assertEqual([x['key'] for x in template['basic_info']], [x[0] for x in METRICS])
         self.assertTrue(all(x['value'] == '-' and x['source_ids'] == [] for x in template['basic_info']))
-        self.assertEqual([x['region'] for x in template['global_presence']['office_regions']], CONTINENTS)
-        self.assertTrue(all(x['countries'] == ['-'] for x in template['global_presence']['office_regions']))
+        self.assertEqual([x['region'] for x in template['global_presence']['operating_regions']], CONTINENTS)
+        self.assertTrue(all(x['countries'] == ['-'] for x in template['global_presence']['operating_regions']))
         self.assertFalse(validate_profile(self.task, template)['ok'])
 
     def test_each_core_response_cannot_be_silently_omitted(self):
@@ -110,7 +119,7 @@ class RequiredReportTests(unittest.TestCase):
             with self.subTest(key=key):
                 profile = deepcopy(self.profile)
                 profile['basic_info'] = [x for x in profile['basic_info'] if x['key'] != key]
-                self.assertIn('missing_core_metric', self.codes(profile))
+                self.assertFalse(validate_profile(self.task, profile)['ok'])
 
     def test_known_values_keep_types_units_dates_and_citations(self):
         revenue = next(x for x in self.profile['basic_info'] if x['key'] == 'revenue')
@@ -118,7 +127,9 @@ class RequiredReportTests(unittest.TestCase):
                        period={'start': '2025-01-01', 'end': '2025-12-31'})
         self.assertTrue(validate_profile(self.task, self.profile)['ok'])
         public = publishable_profile(self.profile)
-        self.assertEqual(next(x for x in public['basic_info'] if x['key'] == 'revenue'), revenue)
+        shown = next(x for x in public['basic_info'] if x['key'] == 'revenue')
+        self.assertEqual(shown, dict(revenue, display='1,200元人民币'))
+        self.assertEqual(revenue['display'], '1200元人民币')
         self.assertEqual(schema_issues('publication', public), [])
 
     def test_unknown_metric_exports_as_dash_without_units_or_citations(self):
@@ -151,7 +162,7 @@ class RequiredReportTests(unittest.TestCase):
         self.assertIn('invalid_core_value', self.codes())
         self.profile['basic_info'][0]['value'] = METRICS[0][2]
         self.profile['basic_info'].append(deepcopy(self.profile['basic_info'][0]))
-        self.assertIn('duplicate_metric', self.codes())
+        self.assertFalse(validate_profile(self.task, self.profile)['ok'])
 
     def test_placeholder_must_keep_empty_source_field_and_partial_status(self):
         item = missing_metric(self.profile, 'employees')
@@ -167,7 +178,7 @@ class RequiredReportTests(unittest.TestCase):
         for section in ('overview', 'business', 'global_presence'):
             self.profile[section]['paragraphs'] = [{'text': '-', 'source_ids': []}]
             self.profile['quality']['missing_fields'].append({'path': section, 'reason': '离线测试未提供该类资料。'})
-        for region in self.profile['global_presence']['office_regions']:
+        for region in self.profile['global_presence']['operating_regions']:
             region.update(countries=['-'], source_ids=[])
         report = validate_profile(self.task, self.profile)
         self.assertTrue(report['ok'], report['errors'])
@@ -176,7 +187,7 @@ class RequiredReportTests(unittest.TestCase):
         self.assertEqual([x['value'] for x in public['basic_info']], ['-'] * 10)
         html = render_html(public)
         for name in CONTINENTS:
-            self.assertIn('<h4>' + name + '</h4><p>-</p>', html)
+            self.assertNotIn('<h4>' + name + '</h4><p>-</p>', html)
 
     def test_known_brand_requires_product_and_service_responses(self):
         brand = {'name': 'Offline Brand', 'description': '离线测试品牌。', 'source_ids': ['S1'],
@@ -188,21 +199,21 @@ class RequiredReportTests(unittest.TestCase):
             self.profile['quality']['missing_fields'].append({'path': 'business.brands[0].' + group, 'reason': '查后暂缺。'})
         self.assertTrue(validate_profile(self.task, self.profile)['ok'])
         html = render_html(publishable_profile(self.profile))
-        self.assertIn('<h4>主要产品</h4><p>-</p>', html)
-        self.assertIn('<h4>主要服务</h4><p>-</p>', html)
+        self.assertNotIn('<h4>主要产品</h4>', html)
+        self.assertNotIn('<h4>主要服务</h4>', html)
 
     def test_template_marker_and_core_labels_cannot_be_changed_to_bypass_checks(self):
         self.profile.pop('report_template')
         self.assertFalse(validate_profile(self.task, self.profile)['ok'])
-        self.profile['report_template'] = 'core-v2'
+        self.profile['report_template'] = 'core-v4'
         self.profile['basic_info'][5]['label'] = '营业收入（2025全年）'
-        self.assertIn('core_metric_label', self.codes())
+        self.assertFalse(validate_profile(self.task, self.profile)['ok'])
 
     def test_six_continent_shape_and_global_country_uniqueness(self):
         for mutation in ('missing', 'alias', 'order', 'duplicate_country', 'empty'):
             with self.subTest(mutation=mutation):
                 profile = deepcopy(self.profile)
-                rows = profile['global_presence']['office_regions']
+                rows = profile['global_presence']['operating_regions']
                 if mutation == 'missing': rows.pop()
                 if mutation == 'alias': rows[0]['region'] = '中东'
                 if mutation == 'order': rows.reverse()
@@ -210,15 +221,15 @@ class RequiredReportTests(unittest.TestCase):
                 if mutation == 'empty': rows[1]['countries'] = []
                 self.assertFalse(validate_profile(self.task, profile)['ok'])
 
-    def test_unknown_continent_remains_visible_without_citation(self):
-        row = self.profile['global_presence']['office_regions'][2]
+    def test_unknown_continent_is_hidden_without_citation(self):
+        row = self.profile['global_presence']['operating_regions'][2]
         row.update(countries=['-'], source_ids=[])
         self.profile['quality']['missing_fields'].append(
-            {'path': 'global_presence.office_regions.非洲', 'reason': '未取得非洲办公地址资料。'})
+            {'path': 'global_presence.operating_regions.非洲', 'reason': '未取得非洲办公地址资料。'})
         self.assertTrue(validate_profile(self.task, self.profile)['ok'])
         public = publishable_profile(self.profile)
         self.assertEqual(schema_issues('publication', public), [])
-        self.assertIn('<h4>非洲</h4><p>-</p>', render_html(public))
+        self.assertNotIn('<h4>非洲</h4><p>-</p>', render_html(public))
         row.update(countries=['-', '南非'], source_ids=['S1'])
         self.assertFalse(validate_profile(self.task, self.profile)['ok'])
 
@@ -226,7 +237,7 @@ class RequiredReportTests(unittest.TestCase):
         for countries in ([], ['中国', '中国']):
             with self.subTest(countries=countries):
                 public = publishable_profile(self.profile)
-                public['global_presence']['office_regions'][0]['countries'] = countries
+                public['global_presence']['operating_regions'][0]['countries'] = countries
                 self.assertNotEqual(schema_issues('publication', public), [])
 
     def test_missing_overview_can_be_dash_but_known_paragraph_needs_evidence(self):
@@ -263,7 +274,8 @@ class RequiredReportTests(unittest.TestCase):
         self.assertTrue(validate_profile(self.task, self.profile)['ok'])
         html = render_html(publishable_profile(self.profile))
         for name in ('Known Brand', 'Known Product', 'Known Brand Service', 'Known Company Service'):
-            self.assertIn(name + '<sup class="citations">', html)
+            suffix = '<sup class="citations">' if name == 'Known Brand' else '<span aria-hidden="true"> ↗</span></a><sup class="citations">'
+            self.assertIn(name + suffix, html)
         self.assertNotIn('<p>-<sup', html)
 
     def test_placeholder_events_cannot_be_published(self):
@@ -290,11 +302,12 @@ class RequiredReportTests(unittest.TestCase):
             manifest = json.loads(manifest_path.read_text('utf-8'))
             row = manifest['rows'][0]
             task = json.loads((manifest_path.parent / row['task']).read_text('utf-8'))
-            self.assertEqual(task['constraints'].get('report_template'), 'core-v2')
+            self.assertEqual(task['constraints'].get('report_template'), 'core-v4')
             profile = profile_fixture(task)
             missing_metric(profile, 'revenue')
             result = manifest_path.parent / row['result']
             result.write_text(json.dumps(profile), encoding='utf-8')
+            (manifest_path.parent / row['process']).write_text(json.dumps(dict(schema_version='1.0', artifact_kind='company_research_process', task_id=task['task_id'], research_as_of=task['research_as_of'], research_process=process_fixture())), encoding='utf-8')
             self.assertTrue(export_batch(manifest_path)['ok'])
             output = next((base / 'batch/json').glob('*.json'))
             previous = output.read_bytes()

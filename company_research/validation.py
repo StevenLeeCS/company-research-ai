@@ -15,11 +15,11 @@ from jsonschema import Draft202012Validator, FormatChecker
 from .errors import TaskError
 from .input import parse_date, today_shanghai
 from .source_policy import source_rank, is_placeholder_host
-from .report_template import template_issues
+from .report_template import template_issues, financial_period_issues
 from .research_process import process_issues
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=5)
 def schema_validator(name):
     schema = json.loads(files('company_research').joinpath('schemas', name+'.schema.json').read_text(encoding='utf-8'))
     Draft202012Validator.check_schema(schema)
@@ -57,7 +57,6 @@ def validate_profile(task, profile):
     if profile.get('report_template') != task['constraints'].get('report_template'):
         error('template_mismatch', 'report_template', '结果模板标识须与本公司任务一致。')
     errors.extend(template_issues(profile))
-    errors.extend(process_issues(profile))
 
     def dated(value, path, allow_month=False):
         if value is None:
@@ -79,6 +78,7 @@ def validate_profile(task, profile):
     if cutoff.year < 2:
         error('invalid_research_cutoff','task.research_as_of','研究截止日必须能向前回看一个完整日历年。')
         return report
+    errors.extend(financial_period_issues(profile, cutoff))
     expected_start = cutoff.replace(year=cutoff.year-1,day=min(cutoff.day,calendar.monthrange(cutoff.year-1,cutoff.month)[1]))
     if start != expected_start or end != cutoff:
         error('window_mismatch','task.constraints.window','任务窗口必须是截止日向前 12 个日历月。')
@@ -194,10 +194,11 @@ def validate_profile(task, profile):
         for group in ('products','services'):
             for j,item in enumerate(brand[group]):
                 business_website(item,path+f'.{group}[{j}]')
+                if group == 'products':
+                    for k, product in enumerate(item['representative_products']):
+                        business_website(product, path + f'.products[{j}].representative_products[{k}]')
     for i,item in enumerate(profile['business'].get('services',[])):
         business_website(item,f'business.services[{i}]')
-    for i,item in enumerate(profile['research_process']['failed_sources']):
-        http_host(item['url'],f'research_process.failed_sources[{i}].url')
 
     brand_names=set()
     for i,brand in enumerate(profile['business'].get('brands',[])):
@@ -253,7 +254,7 @@ def validate_profile(task, profile):
         error('partial_status_required','status','已声明资料缺失的结果须使用 partial。')
     if not business['brands'] and not business['services']:
         empties.append('business')
-    if not profile['global_presence']['paragraphs'] and not profile['global_presence']['office_regions']: empties.append('global_presence')
+    if not profile['global_presence']['paragraphs'] and not profile['global_presence']['operating_regions']: empties.append('global_presence')
     if not profile['developments']['items']: empties.append('developments')
     for path in empties:
         if not missing_reason(path):
@@ -274,3 +275,52 @@ def validate_profile(task, profile):
         warnings.append({'code':'partial_result','path':'status','message':'结果存在已声明的研究限制。'})
     report['ok']=not errors
     return report
+
+
+def validate_process(task, profile, document):
+    errors = schema_issues('process', document, 'process_schema_error')
+    result = {'ok': False, 'errors': errors, 'warnings': []}
+    if errors:
+        return result
+    def error(code, path, message):
+        errors.append({'code': code, 'path': path, 'message': message})
+    for key in ('task_id', 'research_as_of'):
+        if document[key] != task[key]:
+            error('process_task_mismatch', key, '独立过程不属于本公司任务或截止日。')
+    process = document['research_process']
+    errors.extend(process_issues({'research_process': process, 'sources': profile['sources']}))
+    sources = {s['id'] for s in profile['sources']}
+    def walk(value, path='research_process'):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                field = path + '.' + key
+                if key in ('source_id', 'source_ids'):
+                    for ref in item if isinstance(item, list) else [item]:
+                        if ref not in sources:
+                            error('unknown_source', field, '过程引用的来源 ID 不在本公司正文来源中：' + ref)
+                else:
+                    walk(item, field)
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                walk(item, path + f'[{index}]')
+    walk(process)
+    for index, row in enumerate(process['failed_sources']):
+        path = f'research_process.failed_sources[{index}]'
+        try:
+            attempted = parse_date(row['attempted_on'], path + '.attempted_on')
+            if attempted > parse_date(today_shanghai(), 'today'):
+                error('future_date', path + '.attempted_on', '尝试日期不能晚于当天。')
+        except TaskError as exc:
+            error('invalid_date', path + '.attempted_on', exc.message)
+        try:
+            parts = urlsplit(row['url'])
+            parts.port
+            if (parts.scheme not in ('http', 'https') or not parts.hostname or parts.username is not None
+                    or parts.password is not None or any(c.isspace() for c in row['url'])):
+                raise ValueError(row['url'])
+            if is_placeholder_host(parts.hostname):
+                error('placeholder_url', path + '.url', '不能使用占位链接。')
+        except (ValueError, UnicodeError):
+            error('invalid_url', path + '.url', '失败入口须为无登录凭据的 HTTP(S) URL。')
+    result['ok'] = not errors
+    return result

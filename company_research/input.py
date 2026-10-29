@@ -125,7 +125,7 @@ def task_for_company(company, reference, *, as_of=None, supplementary_material='
     first = cutoff.replace(year=cutoff.year - 1,
                            day=min(cutoff.day, calendar.monthrange(cutoff.year - 1, cutoff.month)[1]))
     task = {
-        "schema_version": "0.2", "task_id": str(uuid.uuid4()), "company": selected,
+        "schema_version": "0.4", "task_id": str(uuid.uuid4()), "company": selected,
         "reference": reference, "research_as_of": cutoff.isoformat(),
         "start_url": start_url(selected["official_website"]),
         "constraints": {

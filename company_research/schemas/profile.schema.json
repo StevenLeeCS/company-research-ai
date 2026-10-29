@@ -2,7 +2,7 @@
   "type": "object",
   "properties": {
     "schema_version": {
-      "const": "0.2"
+      "const": "0.4"
     },
     "task_id": {
       "type": "string",
@@ -187,112 +187,252 @@
     },
     "basic_info": {
       "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "label": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\S"
-          },
-          "value": {},
-          "display": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "source_ids": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "\\S"
+      "minItems": 10,
+      "maxItems": 10,
+      "prefixItems": [
+        {
+          "properties": {
+            "key": {
+              "const": "legal_name"
             },
-            "uniqueItems": true
-          },
-          "unit": {
-            "type": "string"
-          },
-          "as_of": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "statement_date": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "period": {
+            "label": {
+              "const": "法定主体或所属主体"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "founded"
+            },
+            "label": {
+              "const": "成立时间"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "headquarters"
+            },
+            "label": {
+              "const": "总部"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "listing"
+            },
+            "label": {
+              "const": "上市情况"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "employees"
+            },
+            "label": {
+              "const": "员工人数"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "revenue"
+            },
+            "label": {
+              "const": "营业收入"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "current_year_revenue"
+            },
+            "label": {
+              "const": "今年营业收入"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "international_revenue"
+            },
+            "label": {
+              "const": "国际业务收入"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "international_revenue_share"
+            },
+            "label": {
+              "const": "国际收入占比"
+            }
+          }
+        },
+        {
+          "properties": {
+            "key": {
+              "const": "sales_coverage"
+            },
+            "label": {
+              "const": "销售覆盖国家及地区"
+            }
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "items": {
             "type": "object",
             "properties": {
-              "start": {
-                "type": "string",
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              "key": {
+                "enum": [
+                  "legal_name",
+                  "founded",
+                  "headquarters",
+                  "listing",
+                  "employees",
+                  "revenue",
+                  "current_year_revenue",
+                  "international_revenue",
+                  "international_revenue_share",
+                  "sales_coverage"
+                ]
               },
-              "end": {
+              "label": {
                 "type": "string",
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "value": {},
+              "display": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "uniqueItems": true
+              },
+              "unit": {
+                "type": "string"
+              },
+              "as_of": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "statement_date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "period": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "end": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "basis": {
+                    "enum": [
+                      "calendar_year",
+                      "fiscal_year"
+                    ]
+                  },
+                  "fiscal_year_end": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "description": "非自然年今年累计收入所属当前财年的全年期末；用于确认研究日位于该财年，不是已披露累计期末。"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": true
+              },
+              "scope": {
+                "type": "string"
+              },
+              "precision": {
+                "enum": [
+                  "year",
+                  "month",
+                  "day"
+                ]
+              },
+              "operator": {
+                "enum": [
+                  ">",
+                  ">=",
+                  "<",
+                  "<=",
+                  "=",
+                  "~"
+                ]
+              },
+              "note": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "display_countries": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "minItems": 1,
+                "maxItems": 5,
+                "uniqueItems": true,
+                "description": "销售覆盖摘要选取的已核实国家，最多5个；不删除原始完整名单。"
               }
             },
             "required": [
-              "start",
-              "end"
+              "key",
+              "label",
+              "value"
             ],
             "additionalProperties": true
-          },
-          "scope": {
-            "type": "string"
-          },
-          "precision": {
-            "enum": [
-              "year",
-              "month",
-              "day"
-            ]
-          },
-          "operator": {
-            "enum": [
-              ">",
-              ">=",
-              "<",
-              "<=",
-              "=",
-              "~"
-            ]
-          },
-          "note": {
-            "type": "string"
-          },
-          "locator": {
-            "type": "string"
           }
-        },
-        "required": [
-          "key",
-          "label",
-          "value"
-        ],
-        "additionalProperties": true
-      }
+        }
+      ]
     },
     "overview": {
       "type": "object",
@@ -499,9 +639,31 @@
                     "representative_products": {
                       "type": "array",
                       "items": {
-                        "type": "string",
-                        "minLength": 1,
-                        "pattern": "\\S"
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          },
+                          "website": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uri",
+                                "pattern": "^https?://"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "website"
+                        ],
+                        "additionalProperties": false
                       },
                       "uniqueItems": true
                     },
@@ -521,9 +683,15 @@
                       "minItems": 1
                     },
                     "website": {
-                      "type": [
-                        "string",
-                        "null"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uri",
+                          "pattern": "^https?://"
+                        },
+                        {
+                          "type": "null"
+                        }
                       ]
                     }
                   },
@@ -696,87 +864,334 @@
             ]
           }
         },
-        "office_count": {
-          "anyOf": [
+        "scope_note": {
+          "type": "string"
+        },
+        "market_regions": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "prefixItems": [
             {
-              "type": "object",
               "properties": {
-                "value": {
-                  "type": "number"
+                "region": {
+                  "const": "亚洲"
                 },
-                "operator": {
-                  "type": "string"
+                "countries": {
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "region": {
+                  "const": "欧洲"
                 },
-                "unit": {
-                  "type": "string",
-                  "minLength": 1,
-                  "pattern": "\\S"
+                "countries": {
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "region": {
+                  "const": "非洲"
                 },
-                "as_of": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
+                "countries": {
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "region": {
+                  "const": "北美洲"
                 },
-                "observed_on": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
+                "countries": {
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "region": {
+                  "const": "南美洲"
                 },
-                "source_ids": {
-                  "type": "array",
-                  "items": {
+                "countries": {
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "region": {
+                  "const": "大洋洲"
+                },
+                "countries": {
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              }
+            }
+          ],
+          "allOf": [
+            {
+              "items": {
+                "type": "object",
+                "properties": {
+                  "region": {
                     "type": "string",
                     "minLength": 1,
                     "pattern": "\\S"
                   },
-                  "minItems": 1,
-                  "uniqueItems": true
-                }
-              },
-              "required": [
-                "value",
-                "unit",
-                "source_ids"
-              ],
-              "additionalProperties": true
-            },
-            {
-              "type": "null"
+                  "countries": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "source_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "minItems": 0,
+                    "uniqueItems": true
+                  },
+                  "display_countries": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "maxItems": 10
+                  },
+                  "coverage": {
+                    "enum": [
+                      "complete",
+                      "partial"
+                    ]
+                  }
+                },
+                "required": [
+                  "region",
+                  "countries",
+                  "source_ids"
+                ],
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "countries": {
+                          "const": [
+                            "-"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "countries"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "source_ids": {
+                          "maxItems": 0
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "source_ids": {
+                          "minItems": 1
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
             }
           ]
         },
-        "office_regions": {
+        "operating_regions": {
           "type": "array",
-          "items": {
-            "properties": {
-              "countries": {
-                "minItems": 1,
-                "uniqueItems": true
+          "minItems": 6,
+          "maxItems": 6,
+          "prefixItems": [
+            {
+              "properties": {
+                "region": {
+                  "const": "亚洲"
+                },
+                "countries": {
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "region": {
+                  "const": "欧洲"
+                },
+                "countries": {
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "region": {
+                  "const": "非洲"
+                },
+                "countries": {
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "region": {
+                  "const": "北美洲"
+                },
+                "countries": {
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "region": {
+                  "const": "南美洲"
+                },
+                "countries": {
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "region": {
+                  "const": "大洋洲"
+                },
+                "countries": {
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
               }
             }
-          }
-        },
-        "scope_note": {
-          "type": "string"
+          ],
+          "allOf": [
+            {
+              "items": {
+                "type": "object",
+                "properties": {
+                  "region": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "countries": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "source_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "minItems": 0,
+                    "uniqueItems": true
+                  },
+                  "display_countries": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "maxItems": 10
+                  },
+                  "coverage": {
+                    "enum": [
+                      "complete",
+                      "partial"
+                    ]
+                  }
+                },
+                "required": [
+                  "region",
+                  "countries",
+                  "source_ids"
+                ],
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "countries": {
+                          "const": [
+                            "-"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "countries"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "source_ids": {
+                          "maxItems": 0
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "source_ids": {
+                          "minItems": 1
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         }
       },
       "required": [
         "paragraphs",
-        "office_regions"
+        "market_regions",
+        "operating_regions"
       ],
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "developments": {
       "type": "object",
@@ -1179,323 +1594,7 @@
       "additionalProperties": true
     },
     "report_template": {
-      "const": "core-v2"
-    },
-    "research_process": {
-      "type": "object",
-      "properties": {
-        "summary": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "topic": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              },
-              "text": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              },
-              "source_ids": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1,
-                  "pattern": "\\S",
-                  "not": {
-                    "const": "-"
-                  }
-                },
-                "uniqueItems": true,
-                "minItems": 1
-              }
-            },
-            "required": [
-              "topic",
-              "text",
-              "source_ids"
-            ],
-            "additionalProperties": false
-          },
-          "minItems": 1
-        },
-        "source_notes": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "source_id": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              },
-              "locator": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              },
-              "excerpts": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1,
-                  "pattern": "\\S",
-                  "not": {
-                    "const": "-"
-                  }
-                }
-              },
-              "excerpt_note": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              },
-              "summary": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              },
-              "limitations": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              }
-            },
-            "required": [
-              "source_id",
-              "locator",
-              "excerpts",
-              "summary",
-              "limitations"
-            ],
-            "additionalProperties": false
-          },
-          "minItems": 1
-        },
-        "cross_checks": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "topic": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              },
-              "description": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              },
-              "resolution": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              },
-              "source_ids": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1,
-                  "pattern": "\\S",
-                  "not": {
-                    "const": "-"
-                  }
-                },
-                "uniqueItems": true,
-                "minItems": 1
-              }
-            },
-            "required": [
-              "topic",
-              "description",
-              "resolution",
-              "source_ids"
-            ],
-            "additionalProperties": false
-          },
-          "minItems": 0
-        },
-        "coverage": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "area": {
-                "enum": [
-                  "basic_info",
-                  "business",
-                  "global_presence",
-                  "developments"
-                ]
-              },
-              "checked": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              },
-              "findings": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              },
-              "source_ids": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1,
-                  "pattern": "\\S",
-                  "not": {
-                    "const": "-"
-                  }
-                },
-                "uniqueItems": true
-              }
-            },
-            "required": [
-              "area",
-              "checked",
-              "findings",
-              "source_ids"
-            ],
-            "additionalProperties": false
-          },
-          "minItems": 4,
-          "maxItems": 4
-        },
-        "limitations": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "topic": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              },
-              "description": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              },
-              "source_ids": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1,
-                  "pattern": "\\S",
-                  "not": {
-                    "const": "-"
-                  }
-                },
-                "uniqueItems": true
-              }
-            },
-            "required": [
-              "topic",
-              "description",
-              "source_ids"
-            ],
-            "additionalProperties": false
-          },
-          "minItems": 0
-        },
-        "failed_sources": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "url": {
-                "type": "string",
-                "format": "uri",
-                "pattern": "^https?://[^\\s/@?#]+(?:[/?#][^\\s]*)?$"
-              },
-              "attempted_on": {
-                "type": "string",
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-              },
-              "reason": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              },
-              "handling": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "not": {
-                  "const": "-"
-                }
-              }
-            },
-            "required": [
-              "url",
-              "attempted_on",
-              "reason",
-              "handling"
-            ],
-            "additionalProperties": false
-          },
-          "minItems": 0
-        }
-      },
-      "required": [
-        "summary",
-        "source_notes",
-        "cross_checks",
-        "coverage",
-        "limitations",
-        "failed_sources"
-      ],
-      "additionalProperties": false
+      "const": "core-v4"
     }
   },
   "required": [
@@ -1517,8 +1616,7 @@
     "developments",
     "sources",
     "quality",
-    "report_template",
-    "research_process"
+    "report_template"
   ],
   "additionalProperties": false,
   "$schema": "https://json-schema.org/draft/2020-12/schema"

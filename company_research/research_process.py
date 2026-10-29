@@ -5,9 +5,21 @@ from copy import deepcopy
 COVERAGE_AREAS = ('basic_info', 'business', 'global_presence', 'developments')
 
 
-def process_template():
-    return {'summary': [], 'source_notes': [], 'cross_checks': [],
-            'coverage': [], 'limitations': [], 'failed_sources': []}
+def process_template(task):
+    return {'schema_version': '1.0', 'artifact_kind': 'company_research_process',
+            'task_id': task['task_id'], 'research_as_of': task['research_as_of'],
+            'research_process': {'summary': [], 'source_notes': [], 'cross_checks': [],
+                                 'coverage': [], 'limitations': [], 'failed_sources': []}}
+
+
+def sanitize_process(value, sources, material=''):
+    from .source_policy import result_sanitizer
+    clean = result_sanitizer(material)
+    result = clean(value)
+    if isinstance(result, dict) and 'research_process' in result:
+        result['research_process'] = clean({'research_process': value['research_process'],
+                                            'sources': sources})['research_process']
+    return result
 
 
 def supplementary_note(source_id):

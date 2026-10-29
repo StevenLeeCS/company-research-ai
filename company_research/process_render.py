@@ -1,5 +1,6 @@
 """Render the evidence appendix from the same structured data as the public JSON."""
 
+from . import __version__
 from .source_policy import SOURCE_GROUPS, SOURCE_GROUP_LABELS, SOURCE_TYPE_LABELS
 
 
@@ -17,10 +18,10 @@ def render_process(profile, text, link, citations):
                 + '</tbody></table></div>')
 
     def group(title, body):
-        return '<section class="process-group"><h3>' + text(title) + '</h3>' + body + '</section>'
+        return '<section class="process-group"><h2>' + text(title) + '</h2>' + body + '</section>'
 
     context = profile['input_context']
-    window = profile['developments']['window']
+    window = profile['window']
     info = [
         ('研究对象', profile['entity']['name_zh'] + ' · ' + profile['entity']['scope']),
         ('用户指定官网', context['official_website']),
@@ -46,19 +47,19 @@ def render_process(profile, text, link, citations):
             content += link(source['url'], '原始链接')
         if source.get('evidence_pages'):
             content += '<p>报告页码：' + text('、'.join(str(n) for n in source['evidence_pages'])) + '</p>'
-        content += '<h5>文本定位</h5><p>' + text(note['locator']) + '</p>'
-        content += '<h5>原文短摘录</h5>'
+        content += '<h4>文本定位</h4><p>' + text(note['locator']) + '</p>'
+        content += '<h4>原文短摘录</h4>'
         if note['excerpts']:
             content += ''.join('<blockquote>' + text(quote) + '</blockquote>' for quote in note['excerpts'])
         else:
             content += '<p>' + text(note.get('excerpt_note') or '补充资料原文不公开。') + '</p>'
-        content += '<h5>中文整理</h5><p>' + text(note['summary']) + '</p>'
-        content += '<h5>使用限制</h5><p>' + text(note['limitations']) + '</p>'
+        content += '<h4>中文整理</h4><p>' + text(note['summary']) + '</p>'
+        content += '<h4>使用限制</h4><p>' + text(note['limitations']) + '</p>'
         cards[SOURCE_GROUP_LABELS[source['type']]].append('<details class="process-source" id="process-source-' + str(number) + '"><summary>'
                      + text('[' + str(number) + '] ' + source['title']) + '</summary><div class="process-source-body">'
                      + content + '</div></details>')
     body += group('来源资料卡', ''.join(
-        '<section class="process-source-group"><h4>' + text(label) + '</h4>'
+        '<section class="process-source-group"><h3>' + text(label) + '</h3>'
         + ''.join(rows) + '</section>' for label, rows in cards.items() if rows))
     body += group('交叉核对与取舍', table(('事项', '差异或问题', '采用与未采用的处理'), [
         (text(row['topic']), text(row['description']), text(row['resolution']) + citations(row['source_ids']))
@@ -68,12 +69,33 @@ def render_process(profile, text, link, citations):
     coverage = table(('研究内容', '已检查入口', '结果与范围'), [
         (text(labels[row['area']]), text(row['checked']), text(row['findings']) + citations(row['source_ids']))
         for row in process['coverage']])
-    coverage += '<h4>剩余缺口与限制</h4>' + table(('事项', '具体缺口或限制'), [
+    coverage += '<h3>剩余缺口与限制</h3>' + table(('事项', '具体缺口或限制'), [
         (text(row['topic']), text(row['description']) + citations(row['source_ids'])) for row in process['limitations']])
-    coverage += '<h4>未能读取的来源</h4>' + table(('链接与尝试日期', '失败情况', '替代或处理方式'), [
+    coverage += '<h3>未能读取的来源</h3>' + table(('链接与尝试日期', '失败情况', '替代或处理方式'), [
         (link(row['url'], row['url']) + '<small>' + text(row['attempted_on']) + '</small>',
          text(row['reason']), text(row['handling'])) for row in process['failed_sources']])
     body += group('覆盖与剩余缺口', coverage)
-    return ('<details class="research-process" id="research-process"><summary><span>调研过程</span>'
-            '<small>展开查看资料摘录、中文整理与核对记录</small></summary><div class="process-body">'
-            + body + '</div></details>')
+    return '<section class="process-body" id="research-process">' + body + '</section>'
+
+
+def render_process_html(document):
+    from importlib.resources import files
+    from .html_render import _text, _link
+    numbers = {source['id']: i for i, source in enumerate(document['sources'], 1)}
+    def citations(ids):
+        return '<sup class="citations">' + ' '.join(
+            f'<a href="#process-source-{numbers[sid]}">[{numbers[sid]}]</a>' for sid in ids) + '</sup>' if ids else ''
+    name = document['input_context']['name_zh'] or document['input_context']['name_en']
+    css = files('company_research').joinpath('assets', 'profile.css').read_text('utf-8')
+    body = render_process(document, _text, _link, citations)
+    return ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<meta name="generator" content="company-research-toolkit/' + _text(__version__) + '">'
+            '<title>' + _text(name + '｜调研过程') + '</title><style>' + css + '</style></head>'
+            '<body><main class="container"><div class="company-hero"><h1>' + _text(name)
+            + ' · 调研过程</h1></div>' + body + '</main><script>'
+            'function reveal(){const id=decodeURIComponent(location.hash.slice(1));'
+            'const el=document.getElementById(id);if(el){if(el.tagName==="DETAILS")el.open=true;el.scrollIntoView();}}'
+            'window.addEventListener("hashchange",reveal);document.addEventListener("click",e=>{'
+            'if(e.target.closest("a[href^=\"#\"]"))setTimeout(reveal,0);});if(location.hash)reveal();'
+            '</script></body></html>')
