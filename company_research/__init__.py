@@ -1,3 +1,3 @@
 """Company overseas-business research toolkit."""
 
-__version__ = '1.1.5'
+__version__ = '1.3.0'

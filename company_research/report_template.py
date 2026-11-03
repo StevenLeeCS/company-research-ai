@@ -295,7 +295,7 @@ def template_issues(profile):
     for group in ('market_regions', 'operating_regions'):
         regions = profile['global_presence'][group]
         if [row['region'] for row in regions] != list(CONTINENTS):
-            error('region_continents', 'global_presence.' + group, '两表均按固定六洲分别查询。')
+            error('region_continents', 'global_presence.' + group, '两表均按固定六洲顺序填写。')
         countries = set()
         for index, row in enumerate(regions):
             path = f'global_presence.{group}[{index}]'

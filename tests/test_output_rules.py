@@ -8,6 +8,7 @@ from company_research.publication import publishable_profile, publishable_resear
 from company_research.process_render import render_process_html
 from company_research.validation import validate_profile, schema_issues
 from test_release_v1 import v1_fixture
+from html_assertions import metric_value
 
 
 class Cards(HTMLParser):
@@ -66,7 +67,7 @@ class OutputRules(unittest.TestCase):
         public = publishable_profile(self.profile)
         html = render_html(public)
         cell = html.split('<dt>员工人数</dt><dd>')[1].split('</dd>')[0]
-        self.assertTrue(cell.startswith('43,709人<sup'))
+        self.assertEqual(metric_value(html, '员工人数'), '43,709人')
         self.assertNotIn('62,738', cell.split('<small>')[0])
         self.assertIn('兼职62,738人', cell.split('<small>')[1])
         self.assertEqual(public['basic_info'][4]['value'], 43709)
@@ -86,7 +87,7 @@ class OutputRules(unittest.TestCase):
             with self.subTest(value=value):
                 item.update(value=value)
                 self.assertTrue(validate_profile(self.task, self.profile)['ok'])
-                self.assertIn('<dt>员工人数</dt><dd>' + expected + '<sup', render_html(self.profile))
+                self.assertEqual(metric_value(render_html(self.profile), '员工人数'), expected)
 
     def test_employee_rounded_unit_and_operator_keep_one_qualified_headcount(self):
         item = self.metric('employees')
@@ -97,7 +98,7 @@ class OutputRules(unittest.TestCase):
                 self.assertTrue(validate_profile(self.task, self.profile)['ok'])
                 public = publishable_profile(self.profile)
                 self.assertEqual(public['basic_info'][4]['display'], expected)
-                self.assertIn('<dt>员工人数</dt><dd>' + expected + '<sup', render_html(public))
+                self.assertEqual(metric_value(render_html(public), '员工人数'), expected)
 
     def test_sales_numeric_overseas_count_can_use_a_single_consistent_display(self):
         self.metric('sales_coverage').update(value=20, display='20个国家及地区', scope='境外，未披露完整名单。')

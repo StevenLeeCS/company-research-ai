@@ -43,7 +43,8 @@ def task_contents(task, *, prompt_path, prompt_revision):
         '先核对批次 batch.json 的提示词引用及摘要。同一版本规则仍在上下文中时直接复用；新版本或上下文缺失时，读取引用的共享提示词。无需每批或每家公司重新复制、嵌入或读取同一份规则。',
         '首次理解结构时读取 research-schema.json 和 process-schema.json，之后只查相关节点；公开格式仅在相关报错时查阅。',
         '复制两份骨架分别填写：正文写到本 task 目录上一级 research-result.json，过程写到同目录 research-process.json；骨架不能直接交付，公开 JSON 不能用作研究输入。',
-        'task_id、input_context、reference、research_as_of 和动态窗口保持本公司任务给定值；generated_on 为实际整理日。保存初稿后，仅重读 business 及相关资料卡，按共享提示词的边界完成一次必做复核（含 partial），不重启整篇研究；结论只写独立过程的 business 覆盖记录，再按 README.md 导出，未复核不得导出。',
+        'task_id、input_context、reference、research_as_of 和动态窗口保持本公司任务给定值；generated_on 为实际整理日。',
+        '保存初稿后，按共享提示词第四节完成一次品牌、产品与服务必做复核（含 partial），未复核不得导出；具体范围、补查、结束条件及记录位置见该节，操作命令见 README.md。',
         '任务 ID：' + task['task_id'], '研究截至日：' + task['research_as_of'],
         '动态窗口：' + task['constraints']['window']['start'] + ' 至 ' + task['research_as_of'], ''])
     dump = lambda obj: json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False) + '\n'

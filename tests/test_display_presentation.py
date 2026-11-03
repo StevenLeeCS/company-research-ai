@@ -6,6 +6,7 @@ from company_research.publication import publishable_profile
 from company_research.validation import schema_issues
 from test_release_v1 import v1_fixture
 from test_ten_metrics import COUNTRIES
+from html_assertions import metric_value
 
 
 class DisplayPresentation(unittest.TestCase):
@@ -27,7 +28,7 @@ class DisplayPresentation(unittest.TestCase):
         self.assertEqual(item['value'], before['basic_info'][list(public['basic_info']).index(item)]['value'])
         self.assertEqual(schema_issues('publication', public), [])
         for html in (render_html(public), render_html(self.profile)):
-            self.assertIn('<dt>' + item['label'] + '</dt><dd>' + expected + '<sup', html)
+            self.assertEqual(metric_value(html, item['label']), expected)
         self.assertEqual(self.profile, before)
 
     def test_cimc_financial_display_uses_readable_amounts_and_percent(self):
@@ -72,7 +73,7 @@ class DisplayPresentation(unittest.TestCase):
                 item.update(fields)
                 before = deepcopy(self.profile)
                 html = render_html(publishable_profile(self.profile))
-                self.assertIn('<dt>营业收入</dt><dd>' + expected + '<sup', html)
+                self.assertEqual(metric_value(html, '营业收入'), expected)
                 self.assertEqual(self.profile, before)
 
     def test_foreign_currency_is_formatted_without_exchange_conversion(self):
@@ -101,11 +102,11 @@ class DisplayPresentation(unittest.TestCase):
         item.update(value=0.4762, display='47.62%')
         public = publishable_profile(self.profile)
         self.assertEqual(public['basic_info'][-2]['display'], '47.62%')
-        self.assertIn('<dt>国际收入占比</dt><dd>47.62%<sup', render_html(public))
+        self.assertEqual(metric_value(render_html(public), '国际收入占比'), '47.62%')
         item.pop('display')
         public = publishable_profile(self.profile)
         self.assertNotIn('display', public['basic_info'][-2])
-        self.assertIn('<dt>国际收入占比</dt><dd>0.4762<sup', render_html(public))
+        self.assertEqual(metric_value(render_html(public), '国际收入占比'), '0.4762')
 
     def test_partial_sales_count_is_explicitly_a_research_subset(self):
         self.metric('sales_coverage').update(value=COUNTRIES)

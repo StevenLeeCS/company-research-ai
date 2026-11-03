@@ -97,5 +97,6 @@ def render_process_html(document):
             'function reveal(){const id=decodeURIComponent(location.hash.slice(1));'
             'const el=document.getElementById(id);if(el){if(el.tagName==="DETAILS")el.open=true;el.scrollIntoView();}}'
             'window.addEventListener("hashchange",reveal);document.addEventListener("click",e=>{'
-            'if(e.target.closest("a[href^=\"#\"]"))setTimeout(reveal,0);});if(location.hash)reveal();'
+            'const link=e.target.closest("a");'
+            'if(link&&(link.getAttribute("href")||"").startsWith("#"))setTimeout(reveal,0);});if(location.hash)reveal();'
             '</script></body></html>')

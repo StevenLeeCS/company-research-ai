@@ -8,6 +8,7 @@ from company_research.process_render import render_process_html
 from company_research.publication import publishable_profile, publishable_research_process
 from company_research.validation import schema_issues
 from test_release_v1 import v1_fixture
+from html_assertions import metric_body
 
 
 class GeneratorMeta(HTMLParser):
@@ -31,7 +32,7 @@ class ReaderCopy(unittest.TestCase):
 
     def cell(self, key, public):
         label = self.metric(key, public)['label']
-        return render_html(public).split('<dt>' + label + '</dt><dd>')[1].split('</dd>')[0]
+        return metric_body(render_html(public), label)
 
     def test_exact_statistical_date_is_shown_once_and_scope_keeps_the_population(self):
         self.metric('employees').update(as_of='2026-06-30', scope='截至2026-06-30；集团全球全职员工')
@@ -145,7 +146,7 @@ class ReaderCopy(unittest.TestCase):
                 values = GeneratorMeta(html).generators
                 self.assertEqual(len(values), 1)
                 self.assertIn('company-research-toolkit/' + __version__, values[0])
-                self.assertNotIn('company-research-toolkit/' + __version__, html.split('<body>')[1])
+                self.assertNotIn('company-research-toolkit/' + __version__, html.split('<body', 1)[1].split('>', 1)[1])
 
 
 if __name__ == '__main__':

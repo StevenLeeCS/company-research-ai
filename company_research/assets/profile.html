@@ -9,35 +9,23 @@
 <style>$css</style>
 <script type="application/ld+json">$structured_data</script>
 </head>
-<body>
+<body class="report-page">
 <a class="skip-link" href="#main">跳转到正文</a>
 <header class="site-header"><div class="header-inner"><div class="site-brand">IAB·CHINA<span>中国品牌出海生态平台</span></div><span class="site-label">企业百科</span></div></header>
-<nav class="section-nav" aria-label="公司资料导航"><div class="nav-inner">$navigation</div></nav>
-<main class="container" id="main">
+<div class="report-layout container">
+<main id="main">
 <div class="company-hero">$hero</div>
 $sections
 $sources
 </main>
+<aside class="reading-rail">
+<nav class="section-nav" aria-label="公司资料导航"><h2>本页目录</h2><div class="nav-inner">$navigation</div></nav>
+$brand_navigation
+<p class="rail-meta">资料截至 $date</p>
+</aside>
+</div>
 <footer class="site-footer"><div class="container">资料截至 $date</div></footer>
-<script>
-function revealTarget(hash = location.hash) {
-  let id;
-  try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
-  const target = document.getElementById(id);
-  if (!target) return;
-  let node = target;
-  while (node) {
-    if (node.tagName === 'DETAILS') node.open = true;
-    node = node.parentElement;
-  }
-  target.scrollIntoView();
-}
-window.addEventListener('hashchange', () => revealTarget());
-document.addEventListener('click', event => {
-  const link = event.target.closest('a[href^="#"]');
-  if (link) revealTarget(link.hash);
-});
-if (location.hash) revealTarget();
-</script>
+<noscript><style>.brand-controls{display:none!important}</style></noscript>
+<script>$script</script>
 </body>
 </html>

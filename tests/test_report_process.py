@@ -61,8 +61,9 @@ class ReportProcessTests(unittest.TestCase):
         self.profile['input_context'].update(logo_url='', name_en='', company_type='', industry_level1='', industry_level2='')
         html = render_html(publishable_profile(self.profile))
         self.assertFalse(any(tag == 'img' for tag, _ in Markup(html).tags))
-        self.assertIn('英文名', html)
-        self.assertIn('一级分类', html)
+        hero = html.split('<div class="company-hero">', 1)[1].split('<section class="profile-section"', 1)[0]
+        self.assertNotIn('english-name', hero)
+        self.assertNotIn('<dd>-</dd>', hero)
 
     def test_user_header_has_no_research_citations_but_body_keeps_evidence(self):
         for legal_name in (None, '另行核实的法定主体'):
@@ -81,17 +82,18 @@ class ReportProcessTests(unittest.TestCase):
                 self.assertTrue(any(tag == 'a' and attrs.get('href') == '#source-1'
                                     for tag, attrs in Markup(html).tags))
 
-    def test_individual_header_fields_display_dash_for_blank_text(self):
+    def test_individual_missing_header_fields_are_hidden_without_changing_input(self):
         self.profile['input_context'].update(name_zh='', name_en='English Only')
         html = render_html(publishable_profile(self.profile))
-        self.assertIn('<h1>-</h1>', html)
+        self.assertIn('<h1>English Only</h1>', html)
         self.assertIn('<title>English Only｜企业百科</title>', html)
         self.profile['input_context'].update(name_zh='测试', name_en=' \t ',
             company_type=' ', industry_level1='\t', industry_level2='\n')
         html = render_html(publishable_profile(self.profile))
-        self.assertIn('<span>英文名</span>-</p>', html)
+        self.assertNotIn('<span>英文名</span>-</p>', html)
         hero = html.split('<div class="company-hero">', 1)[1].split('<section class="profile-section"', 1)[0]
-        self.assertEqual(hero.count('<dd>-</dd>'), 3)
+        self.assertEqual(hero.count('<dd>-</dd>'), 0)
+        self.assertEqual(self.profile['input_context']['industry_level2'], '\n')
 
     def test_malformed_sources_are_validation_errors_instead_of_sanitizer_crashes(self):
         self.profile['sources'].append(None)
