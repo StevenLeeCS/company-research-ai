@@ -104,7 +104,7 @@ class ReportLayout(unittest.TestCase):
         self.assertIn('class="reading-rail"', html)
         self.assertIn('class="report-layout container"', html)
         self.assertLess(html.index('id="overview"'), html.index('id="basic"'))
-        self.assertIn('aria-label="品牌速览"', html)
+        self.assertIn('aria-label="品牌目录"', html)
 
     def test_empty_news_does_not_generate_nonfunctional_carousel(self):
         html = render_html(self.profile)
@@ -122,7 +122,7 @@ class ReportLayout(unittest.TestCase):
 
     def test_fixed_metrics_have_identity_finance_and_coverage_groups(self):
         html = render_html(self.profile)
-        for group in ('identity-grid', 'finance-grid', 'coverage-grid'):
+        for group in ('identity-grid', 'finance-grid'):
             self.assertTrue(any(a.get('class') == group for _, a in Nodes(html).nodes), group)
         self.assertEqual(sum('metric-' in a.get('id', '') and a.get('class') == 'metric' for _, a in Nodes(html).nodes), 10)
 

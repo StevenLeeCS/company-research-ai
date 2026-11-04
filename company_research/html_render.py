@@ -100,33 +100,60 @@ def render_html(profile):
             f'<section class="profile-section" id="{identifier}" aria-labelledby="heading-{identifier}">'
             f'<div class="section-heading"><h2 id="heading-{identifier}">{title}</h2><span class="chapter-number">{number:02d}</span></div>{body}</section>'))
 
-    metrics = [[], [], []]
+    metrics = [[], []]
     metric_notes = []
     for item in profile['basic_info']:
         if item['value'] is None:
             continue
         display, context = _value(item)
         key = item['key']
-        group = 2 if key == 'sales_coverage' else 1 if key in (
-            'employees', 'revenue', 'current_year_revenue', 'international_revenue', 'international_revenue_share') else 0
-        scope = reader_metric_scope(item) if item['value'] != '-' else ''
-        deferred = bool(scope and (group == 0 or len(scope) > 56))
-        if deferred:
+        group = 1 if key in ('employees', 'revenue', 'current_year_revenue',
+                            'international_revenue', 'international_revenue_share', 'sales_coverage') else 0
+        scope = reader_metric_scope(item)
+        times = []
+        if item['value'] != '-':
+            if item.get('as_of'):
+                times.append('截至 ' + item['as_of'])
+            if item.get('period'):
+                period = item['period']
+                year = period['start'][:4]
+                full = period['start'] == year + '-01-01' and period['end'] == year + '-12-31'
+                times.append(('财年 ' if period.get('basis') == 'fiscal_year' else '')
+                             + (year + ' 年全年' if full else period['start'] + ' 至 ' + period['end']))
+        if key == 'sales_coverage' and not times:
+            times.append('资料截至 ' + profile['research_as_of'])
+        note_parts = [part for part in metric_annotations(item) if part not in times] if group else []
+        if scope and scope not in note_parts:
+            note_parts.append(scope)
+        if note_parts:
             metric_notes.append('<div id="note-' + _text(key) + '"><dt>' + _text(item['label'])
-                                + '</dt><dd>' + _text(scope) + citations(item['source_ids']) + '</dd></div>')
+                                + '</dt><dd>' + _text(' · '.join(note_parts)) + citations(item['source_ids']) + '</dd></div>')
+        if group:
+            context = ' · '.join(times)
+        elif scope:
             context = ' · '.join(metric_annotations(item))
         value_html = _text(display)
         if group == 1 and display != '-':
-            match = re.fullmatch(r'((?:约|至少|超过|少于|至多|>=|<=|[<>~])?[+-]?[\d,]+(?:\.\d+)?)([^\d]*)', display)
+            match = re.fullmatch(r'([^\d]*?)([+-]?[\d,]+(?:\.\d+)?)([^\d]*)', display)
             if match:
                 value_html = ('<span class="metric-value" aria-label="' + _text(display) + '"><strong>'
-                              + _text(match[1]) + '</strong><span class="metric-unit">' + _text(match[2]) + '</span></span>')
-        metrics[group].append('<div class="metric" id="metric-' + _text(key) + '"><dt>' + _text(item['label'])
-            + '</dt><dd>' + value_html + citations(item['source_ids'])
+                              + _text(match[2]) + '</strong><span class="metric-unit">' + _text(match[3]) + '</span></span>')
+                if match[1]:
+                    value_html = value_html.replace('<strong>', '<span class="metric-affix">' + _text(match[1]) + '</span><strong>', 1)
+        refs = citations(item['source_ids'])
+        if group:
+            if key == 'sales_coverage' and refs:
+                refs = ('<details class="metric-references"><summary>' + str(len(item['source_ids']))
+                        + '条来源</summary><div class="metric-reference-list">' + refs + '</div></details>')
+            label = '<dt class="metric-heading"><span class="metric-label">' + _text(item['label']) + '</span>' + refs + '</dt>'
+        else:
+            label = '<dt>' + _text(item['label']) + '</dt>'
+        metrics[group].append('<div class="metric" id="metric-' + _text(key) + '">' + label
+            + '<dd>' + value_html + (refs if not group else '')
             + ('<small>' + _text(context) + '</small>' if context else '')
-            + ('<a class="metric-note-link" href="#note-' + _text(key) + '">口径说明</a>' if deferred else '') + '</dd></div>')
+            + ('<a class="metric-note-link" href="#note-' + _text(key) + '">口径说明</a>' if scope and not group else '') + '</dd></div>')
     basic = ''.join('<dl class="' + name + '">' + ''.join(items) + '</dl>'
-                    for name, items in zip(('identity-grid', 'finance-grid', 'coverage-grid'), metrics) if items)
+                    for name, items in zip(('identity-grid', 'finance-grid'), metrics) if items)
     if metric_notes:
         basic += '<details class="data-notes"><summary>数据口径与补充说明</summary><dl>' + ''.join(metric_notes) + '</dl></details>'
     section(1, 'overview', '企业概览', '<div class="prose">' + paragraphs('overview') + '</div>' if profile['overview']['paragraphs'] else '<p>-</p>')
@@ -294,7 +321,7 @@ def render_html(profile):
             ('company_type', '大类'), ('industry_level1', '一级分类'), ('industry_level2', '二级分类'))
             if header_text(key) not in ('-', '—')) + '</dl></div></div>'
     website = entity.get('corporate_website') or entity.get('corporate_website_en') or profile['input_context'].get('official_website')
-    hero += '<div class="company-actions">' + _link(website, '企业官网', 'official-button') + '<p>资料截至 ' + _text(profile['research_as_of']) + '</p></div>'
+    hero += '<div class="company-actions">' + _link(website, '企业官网', 'official-button') + '</div>'
     overview = profile['overview']['paragraphs']
     description = overview[0]['text'][:180] if overview else name + '企业资料'
     structured = {'@context': 'https://schema.org', '@type': 'Organization', 'name': name}
@@ -307,12 +334,18 @@ def render_html(profile):
     structured_json = json.dumps(structured, ensure_ascii=False).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
     package = files('company_research').joinpath('assets')
     template = Template(package.joinpath('profile.html').read_text(encoding='utf-8'))
+    navigation = []
+    for identifier, title, _ in sections:
+        navigation.append('<a href="#' + identifier + '">' + _text(title) + '</a>')
+        if identifier == 'business' and brands:
+            navigation.append('<div class="toc-brand-links" aria-label="品牌目录">' + ''.join(
+                '<a href="#brand-' + str(i) + '">' + _text(brand['name']) + '</a>'
+                for i, brand in enumerate(brands, 1)) + '</div>')
+    navigation.append('<a href="#sources">资料来源</a>')
     return template.substitute(title=_text(name + '｜企业百科'), description=_text(description),
         css=package.joinpath('profile.css').read_text(encoding='utf-8'), hero=hero,
         script=package.joinpath('profile.js').read_text(encoding='utf-8'),
-        navigation=''.join(f'<a href="#{identifier}"><span>{i:02d}</span>{title}</a>' for i, (identifier, title, _) in enumerate(sections, 1)) + '<a href="#sources"><span>06</span>资料来源</a>',
-        brand_navigation=('<nav class="rail-brands" aria-label="品牌速览"><h3>品牌速览</h3>' + ''.join(
-            '<a href="#brand-' + str(i) + '">' + _text(brand['name']) + '</a>' for i, brand in enumerate(brands, 1)) + '</nav>') if brands else '',
+        navigation=''.join(navigation),
         sections=''.join(body for _, _, body in sections), sources=source_body,
         date=_text(profile['research_as_of']), structured_data=structured_json,
         template_version=_text(TEMPLATE_VERSION + '; company-research-toolkit/' + __version__))

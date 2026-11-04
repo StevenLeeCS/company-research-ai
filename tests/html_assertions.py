@@ -14,12 +14,23 @@ class Text(HTMLParser):
 
 
 def metric_body(html, label):
-    body = html.split('<dt>' + label + '</dt><dd>', 1)[1].split('</dd>', 1)[0]
-    target = re.search(r'class="metric-note-link" href="#([^\"]+)"', body)
-    if target:
-        detail = html.split('id="' + target[1] + '"', 1)[1].split('<dd>', 1)[1].split('</dd>', 1)[0]
-        body += '<small>' + detail + '</small>'
-    return body
+    from test_reading_metrics import Document, Element
+    document = Document(html).root
+    card = next(n for n in document.walk() if n.attrs.get('class') == 'metric'
+                and (n.find(cls='metric-label').text() if any(c.attrs.get('class') == 'metric-label' for c in n.walk())
+                     else n.find(tag='dt').text()) == label)
+    dd = card.find(tag='dd')
+    primary = ''.join(n.text() if isinstance(n, Element) else n for n in dd.children
+                      if not isinstance(n, Element) or n.tag not in ('small', 'sup', 'a'))
+    result = primary
+    for n in dd.children:
+        if isinstance(n, Element) and n.tag == 'small':
+            result += '<small>' + n.text() + '</small>'
+    target_id = 'note-' + card.attrs['id'].removeprefix('metric-')
+    note = next((n for n in document.walk() if n.attrs.get('id') == target_id), None)
+    if note:
+        result += '<small>' + note.find(tag='dd').text() + '</small>'
+    return result
 
 
 def metric_value(html, label):

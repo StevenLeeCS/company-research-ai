@@ -8,7 +8,7 @@ from company_research.publication import publishable_profile, publishable_resear
 from company_research.process_render import render_process_html
 from company_research.validation import validate_profile, schema_issues
 from test_release_v1 import v1_fixture
-from html_assertions import metric_value
+from html_assertions import metric_value, metric_body
 
 
 class Cards(HTMLParser):
@@ -66,10 +66,10 @@ class OutputRules(unittest.TestCase):
         self.assertTrue(validate_profile(self.task, self.profile)['ok'])
         public = publishable_profile(self.profile)
         html = render_html(public)
-        cell = html.split('<dt>员工人数</dt><dd>')[1].split('</dd>')[0]
+        cell = metric_body(html, '员工人数')
         self.assertEqual(metric_value(html, '员工人数'), '43,709人')
         self.assertNotIn('62,738', cell.split('<small>')[0])
-        self.assertIn('兼职62,738人', cell.split('<small>')[1])
+        self.assertIn('兼职62,738人', ''.join(cell.split('<small>')[1:]))
         self.assertEqual(public['basic_info'][4]['value'], 43709)
         self.assertEqual(public['basic_info'][4]['display'], '43,709人')
 
@@ -105,7 +105,7 @@ class OutputRules(unittest.TestCase):
         self.assertTrue(validate_profile(self.task, self.profile)['ok'])
         self.metric('sales_coverage').update(unit='个国家及地区', operator='~', display='约20个国家及地区')
         self.assertTrue(validate_profile(self.task, self.profile)['ok'])
-        self.assertIn('<dd>约20个国家及地区<sup', render_html(self.profile))
+        self.assertEqual(metric_value(render_html(self.profile), '销售覆盖国家及地区'), '约20个国家及地区')
 
     def test_sales_display_does_not_drop_count_qualifiers_or_hide_prefixes_in_lists(self):
         item = self.metric('sales_coverage')
@@ -125,7 +125,7 @@ class OutputRules(unittest.TestCase):
         self.assertTrue(validate_profile(self.task, self.profile)['ok'])
         public = publishable_profile(self.profile)
         self.assertEqual(public['basic_info'][-1]['value'], ['新加坡', '马来西亚', '美国'])
-        self.assertIn('<dt>销售覆盖国家及地区</dt><dd>新加坡、马来西亚、美国<sup', render_html(public))
+        self.assertEqual(metric_value(render_html(public), '销售覆盖国家及地区'), '新加坡、马来西亚、美国')
         item['display'] = '3个国家：新加坡、马来西亚、美国'
         self.assertIn('sales_coverage_display', self.codes())
 

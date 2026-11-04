@@ -43,7 +43,8 @@
   window.addEventListener('hashchange', () => revealTarget());
 
   const nav = document.querySelector('.section-nav');
-  const navLinks = Array.from(nav.querySelectorAll('a[href^="#"]'));
+  const navLinks = Array.from(nav.querySelectorAll('.nav-inner>a[href^="#"]'));
+  const brandLinks = Array.from(nav.querySelectorAll('.toc-brand-links>a'));
   const chapters = navLinks.map(link => document.getElementById(link.hash.slice(1)));
   function updateNav() {
     const offset = innerWidth <= 760 ? nav.getBoundingClientRect().bottom + 26 : 45;
@@ -56,6 +57,14 @@
     }
     navLinks.forEach((link, index) => {
       if (index === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    let currentBrand = null;
+    if (chapters[current]?.id === 'business') brands.forEach(brand => {
+      if (brand.getBoundingClientRect().top <= offset) currentBrand = brand.id;
+    });
+    brandLinks.forEach(link => {
+      if (link.hash === '#' + currentBrand) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
   }

@@ -1,6 +1,7 @@
 """Ten-slot report and bounded country presentation contracts."""
 from copy import deepcopy
 import unittest
+from html_assertions import metric_value, metric_body
 
 from company_research.guide import research_template
 from company_research.html_render import render_html
@@ -141,7 +142,7 @@ class TenMetricContracts(unittest.TestCase):
         public = publishable_profile(self.profile)
         item = next(x for x in public['basic_info'] if x['key'] == 'current_year_revenue')
         self.assertEqual(item['value'], '-')
-        self.assertIn('<dt>今年营业收入</dt><dd>-', render_html(public))
+        self.assertEqual(metric_value(render_html(public), '今年营业收入'), '-')
 
     def test_old_nine_slot_version_is_distinct_and_rejected_for_new_tasks(self):
         self.profile['schema_version'] = '0.3'
@@ -156,7 +157,7 @@ class TenMetricContracts(unittest.TestCase):
         self.assertEqual(result['value'], COUNTRIES)
         self.assertEqual(result['display'], '已核实16个境外市场')
         self.assertEqual(result['display_countries'], COUNTRIES[:5])
-        cell = render_html(public).split('<dt>销售覆盖国家及地区</dt><dd>')[1].split('</dd>')[0]
+        cell = metric_body(render_html(public), '销售覆盖国家及地区')
         self.assertIn('已核实16个境外市场', cell)
         for name in COUNTRIES[:5]:
             self.assertIn(name, cell)
@@ -168,8 +169,8 @@ class TenMetricContracts(unittest.TestCase):
     def test_small_basic_list_has_no_count_prefix_or_redundant_example_line(self):
         self.metric('sales_coverage').update(value=COUNTRIES[:5])
         html = render_html(self.profile)
-        cell = html.split('<dt>销售覆盖国家及地区</dt><dd>')[1].split('</dd>')[0]
-        self.assertTrue(cell.startswith('、'.join(COUNTRIES[:5]) + '<sup'))
+        cell = metric_body(html, '销售覆盖国家及地区')
+        self.assertEqual(metric_value(html, '销售覆盖国家及地区'), '、'.join(COUNTRIES[:5]))
         self.assertNotIn('部分国家/地区', cell)
 
     def test_each_region_table_caps_presentation_at_ten_without_losing_json_countries(self):
@@ -208,7 +209,7 @@ class TenMetricContracts(unittest.TestCase):
         self.assertTrue(validate_profile(self.task, self.profile)['ok'])
         result = publishable_profile(self.profile)
         self.assertEqual(result['basic_info'][-1]['display'], '50多个国家及地区')
-        cell = render_html(result).split('<dt>销售覆盖国家及地区</dt><dd>')[1].split('</dd>')[0]
+        cell = metric_body(render_html(result), '销售覆盖国家及地区')
         self.assertIn('50多个国家及地区', cell)
         self.assertIn('日本、德国、美国', cell)
 

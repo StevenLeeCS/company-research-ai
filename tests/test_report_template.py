@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from html_assertions import metric_value, metric_body
 
 from company_research.batch import prepare_batch, export_batch
 from company_research.guide import research_template
@@ -139,7 +140,7 @@ class RequiredReportTests(unittest.TestCase):
         item = next(x for x in public['basic_info'] if x['key'] == 'international_revenue')
         self.assertEqual(item['value'], '-')
         self.assertEqual(item['source_ids'], [])
-        self.assertIn('<dt>国际业务收入</dt><dd>-</dd>', render_html(public))
+        self.assertEqual(metric_value(render_html(public), '国际业务收入'), '-')
 
     def test_unknown_metric_requires_specific_reason_and_no_fake_evidence(self):
         item = missing_metric(self.profile, 'international_revenue')

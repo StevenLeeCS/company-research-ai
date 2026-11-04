@@ -6,7 +6,7 @@ from company_research.publication import publishable_profile
 from company_research.validation import schema_issues
 from test_release_v1 import v1_fixture
 from test_ten_metrics import COUNTRIES
-from html_assertions import metric_value
+from html_assertions import metric_value, metric_body
 
 
 class DisplayPresentation(unittest.TestCase):
@@ -115,7 +115,7 @@ class DisplayPresentation(unittest.TestCase):
         item = public['basic_info'][-1]
         self.assertEqual(item['display'], '已核实16个境外市场')
         self.assertEqual(item['value'], COUNTRIES)
-        cell = render_html(public).split('<dt>销售覆盖国家及地区</dt><dd>')[1].split('</dd>')[0]
+        cell = metric_body(render_html(public), '销售覆盖国家及地区')
         self.assertIn('非完整覆盖名单', cell)
         self.assertEqual(cell.count('非完整覆盖名单'), 1)
         self.assertIn('、'.join(COUNTRIES[:5]), cell)
@@ -126,8 +126,8 @@ class DisplayPresentation(unittest.TestCase):
     def test_reported_total_is_not_replaced_by_number_of_examples(self):
         self.metric('sales_coverage').update(value='50多个国家及地区', display_countries=COUNTRIES[:3])
         public = publishable_profile(self.profile)
-        cell = render_html(public).split('<dt>销售覆盖国家及地区</dt><dd>')[1].split('</dd>')[0]
-        self.assertTrue(cell.startswith('50多个国家及地区<sup'))
+        cell = metric_body(render_html(public), '销售覆盖国家及地区')
+        self.assertTrue(cell.startswith('50多个国家及地区'))
         self.assertNotIn('已核实3', cell)
         self.assertNotIn('非完整覆盖名单', cell)
 
@@ -147,7 +147,7 @@ class DisplayPresentation(unittest.TestCase):
         self.assertEqual(public['business']['brands'][0]['products'], [])
         self.assertEqual(public['business']['brands'][0]['services'], [])
         self.assertEqual(len(public['basic_info']), 10)
-        self.assertIn('<dt>今年营业收入</dt><dd>-', html)
+        self.assertEqual(metric_value(html, '今年营业收入'), '-')
 
     def test_brand_link_label_is_neutral_and_product_navigation_stays_at_title(self):
         product = {'category': '合成产品', 'description': '合成用途。', 'source_ids': ['S1'],
