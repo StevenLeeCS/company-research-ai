@@ -16,7 +16,7 @@ class DisplayPresentation(unittest.TestCase):
     def metric(self, key):
         return next(item for item in self.profile['basic_info'] if item['key'] == key)
 
-    def assert_display(self, key, fields, expected):
+    def assert_display(self, key, fields, expected, html_expected=None):
         self.metric(key).update(fields)
         if key == 'current_year_revenue':
             self.metric(key).update(source_ids=['S1'], period={'start': '2026-01-01', 'end': '2026-06-30'},
@@ -28,7 +28,7 @@ class DisplayPresentation(unittest.TestCase):
         self.assertEqual(item['value'], before['basic_info'][list(public['basic_info']).index(item)]['value'])
         self.assertEqual(schema_issues('publication', public), [])
         for html in (render_html(public), render_html(self.profile)):
-            self.assertEqual(metric_value(html, item['label']), expected)
+            self.assertEqual(metric_value(html, item['label']), html_expected or expected)
         self.assertEqual(self.profile, before)
 
     def test_cimc_financial_display_uses_readable_amounts_and_percent(self):
@@ -77,9 +77,9 @@ class DisplayPresentation(unittest.TestCase):
                 self.assertEqual(self.profile, before)
 
     def test_foreign_currency_is_formatted_without_exchange_conversion(self):
-        self.assert_display('revenue', {'value': 1234567.89, 'unit': 'USD'}, '1,234,567.89美元')
+        self.assert_display('revenue', {'value': 1234567.89, 'unit': 'USD'}, '1,234,567.89美元', '123.46万美元')
         self.metric('revenue').pop('display', None)
-        self.assert_display('revenue', {'value': 12.5, 'unit': '万港元'}, '125,000港元')
+        self.assert_display('revenue', {'value': 12.5, 'unit': '万港元'}, '125,000港元', '12.5万港元')
 
     def test_qualifiers_survive_formatting_in_json_and_html(self):
         for operator, expected in (('~', '约1亿元人民币'), ('>', '超过1亿元人民币'),

@@ -2,6 +2,8 @@
 from html.parser import HTMLParser
 import re
 
+from html_dom import Document, Element
+
 
 class Text(HTMLParser):
     def __init__(self, html):
@@ -14,7 +16,6 @@ class Text(HTMLParser):
 
 
 def metric_body(html, label):
-    from test_reading_metrics import Document, Element
     document = Document(html).root
     card = next(n for n in document.walk() if n.attrs.get('class') == 'metric'
                 and (n.find(cls='metric-label').text() if any(c.attrs.get('class') == 'metric-label' for c in n.walk())
