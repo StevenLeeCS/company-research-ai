@@ -551,7 +551,7 @@ h2{font-size:19px;margin-bottom:16px}
 .report-page .brand-body{padding:3px 0 22px}
 .report-page .brand-heading .text-link{font-size:12px;color:var(--accent)}
 .report-page .industry-line span{font-size:11px;color:#657184}
-.report-page .brand-body>.prose{font-size:14px;line-height:1.7;color:#475569;margin-top:8px}
+.report-page .brand-body>.prose{font-size:15px;line-height:1.7;color:#475569;margin-top:8px}
 .report-page .product-group{margin-top:16px}
 .report-page .product-group>h4{font-size:15px;margin-bottom:9px}
 .report-page .product-group>.group-count{font-size:12px;color:#657184}
@@ -648,7 +648,7 @@ h2{font-size:19px;margin-bottom:16px}
 .report-page .brand-counts{font-size:12px}
 .report-page .brand{scroll-margin-top:72px}
 .report-page .brand-preview{font-size:13px}
-.report-page .brand-body>.prose{font-size:14px}
+.report-page .brand-body>.prose{font-size:15px}
 .report-page .business-card{padding:14px 16px}
 .report-page .business-card h5{font-size:15px}
 .report-page .business-card p{font-size:14px}
@@ -675,6 +675,8 @@ h2{font-size:19px;margin-bottom:16px}
 .report-page .finance-grid .metric dt{display:block;min-height:0;position:relative;font-size:13px;line-height:1.6}
 .report-page .finance-grid .metric dt>.citations{margin:0 0 0 5px;vertical-align:super}
 .report-page .finance-grid .metric dd{display:block;font-size:13px;font-weight:400}
+.report-page .finance-grid .metric-primary{display:block;min-width:0}
+.report-page .finance-grid .metric-period{display:block;clear:both}
 .report-page .finance-grid .metric-value{min-height:0;display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:0 3px;max-width:100%}
 .report-page .finance-grid .metric-value strong{font-size:28px;font-weight:680;line-height:1.35}
 .report-page .finance-grid .metric-unit,.report-page .metric-affix{font-size:12px;font-weight:400;color:#657184}

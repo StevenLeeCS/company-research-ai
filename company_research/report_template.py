@@ -73,7 +73,7 @@ def _readable_number(number):
     return text.rstrip('0').rstrip('.') if '.' in text else text
 
 
-def _financial_display(item):
+def _financial_display(item, *, compact_currency=False):
     parts = _number_parts(item['value'])
     if parts is None:
         return None
@@ -101,8 +101,9 @@ def _financial_display(item):
     with localcontext() as context:
         context.prec = max(28, len(number.as_tuple().digits) + 12)
         amount = number * multiplier
-        if name == '人民币':
-            for divisor, label in ((100000000, '亿元人民币'), (10000, '万元人民币'), (1, '元人民币')):
+        if name == '人民币' or compact_currency:
+            suffix = '元人民币' if name == '人民币' else name
+            for divisor, label in ((100000000, '亿' + suffix), (10000, '万' + suffix), (1, suffix)):
                 if abs(amount) >= divisor or divisor == 1:
                     return qualifier + _readable_number(amount / divisor) + label
     return qualifier + _readable_number(amount) + name
@@ -114,7 +115,7 @@ def country_examples(record, field, limit):
     return names[:limit] if isinstance(names, list) else []
 
 
-def fixed_metric_display(item):
+def fixed_metric_display(item, *, compact_currency=False):
     """Canonical display, without changing the underlying research values."""
     value = item['value']
     if value == '-':
@@ -133,7 +134,7 @@ def fixed_metric_display(item):
             return f'已核实{len(value)}个境外市场'
         return '、'.join(str(v).strip() for v in value)
     if item['key'] in _AMOUNT_KEYS or item['key'] == 'international_revenue_share':
-        return _financial_display(item)
+        return _financial_display(item, compact_currency=compact_currency)
     return None
 
 

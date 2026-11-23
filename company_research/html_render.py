@@ -8,7 +8,7 @@ from string import Template
 from urllib.parse import urlsplit
 
 from . import __version__
-from .publication import publishable_profile
+from .publication import homepage_url, publishable_profile
 from .report_template import fixed_metric_display, metric_annotations, reader_metric_scope, country_examples, REGION_COUNTRY_LIMIT
 from .source_policy import SOURCE_GROUPS, SOURCE_GROUP_LABELS, SOURCE_TYPE_LABELS
 
@@ -51,7 +51,7 @@ def _value(item):
         display = '是' if value else '否'
     else:
         display = str(value)
-    fixed = fixed_metric_display(item)
+    fixed = fixed_metric_display(item, compact_currency=True)
     if fixed is not None:
         display = fixed
     elif item.get('display'):
@@ -140,6 +140,11 @@ def render_html(profile):
                               + _text(match[2]) + '</strong><span class="metric-unit">' + _text(match[3]) + '</span></span>')
                 if match[1]:
                     value_html = value_html.replace('<strong>', '<span class="metric-affix">' + _text(match[1]) + '</span><strong>', 1)
+        if group:
+            original_display = fixed_metric_display(item)
+            title = (' title="' + _text(original_display) + '"'
+                     if original_display is not None and original_display != display else '')
+            value_html = '<div class="metric-primary"' + title + '>' + value_html + '</div>'
         refs = citations(item['source_ids'])
         if group:
             if key == 'sales_coverage' and refs:
@@ -150,7 +155,7 @@ def render_html(profile):
             label = '<dt>' + _text(item['label']) + '</dt>'
         metrics[group].append('<div class="metric" id="metric-' + _text(key) + '">' + label
             + '<dd>' + value_html + (refs if not group else '')
-            + ('<small>' + _text(context) + '</small>' if context else '')
+            + (('<small class="metric-period">' if group else '<small>') + _text(context) + '</small>' if context else '')
             + ('<a class="metric-note-link" href="#note-' + _text(key) + '">口径说明</a>' if scope and not group else '') + '</dd></div>')
     basic = ''.join('<dl class="' + name + '">' + ''.join(items) + '</dl>'
                     for name, items in zip(('identity-grid', 'finance-grid'), metrics) if items)
@@ -320,7 +325,8 @@ def render_html(profile):
         + _text(header_text(key)) + '</dd></div>' for key, label in (
             ('company_type', '大类'), ('industry_level1', '一级分类'), ('industry_level2', '二级分类'))
             if header_text(key) not in ('-', '—')) + '</dl></div></div>'
-    website = entity.get('corporate_website') or entity.get('corporate_website_en') or profile['input_context'].get('official_website')
+    website = next((url for value in (entity.get('corporate_website'), entity.get('corporate_website_en'),
+                                    identity.get('official_website')) if (url := homepage_url(value))), None)
     hero += '<div class="company-actions">' + _link(website, '企业官网', 'official-button') + '</div>'
     overview = profile['overview']['paragraphs']
     description = overview[0]['text'][:180] if overview else name + '企业资料'
