@@ -14,19 +14,19 @@ class Parser(argparse.ArgumentParser):
 
 
 def parser():
-    root = Parser(description='公司海外业务研究：准备任务、校验并导出报告。')
+    root = Parser(description='English company research: prepare tasks, validate and export reports.')
     commands = root.add_subparsers(dest='command', required=True)
-    prepare = commands.add_parser('prepare-batch', help='准备单公司或 CSV 名单的研究任务')
+    prepare = commands.add_parser('prepare-batch', help='Prepare one company or a company CSV')
     source = prepare.add_mutually_exclusive_group(required=True)
-    source.add_argument('--input', type=Path, help='单公司 UTF-8 JSON')
-    source.add_argument('--csv', type=Path, help='公司 CSV 名单')
-    prepare.add_argument('--out-dir', type=Path, help='新批次目录，默认 results/日期_批次NN')
-    prepare.add_argument('--as-of', help='研究截至日 YYYY-MM-DD，默认上海当天')
-    prepare.add_argument('--encoding', default='utf-8-sig', help='CSV 编码：utf-8-sig 或 gb18030')
-    prepare.add_argument('--supplementary-file', type=Path, help='单公司 UTF-8 补充文本')
-    prepare.add_argument('--prompt-file', type=Path, help='自定义提示词文件，按内容版本跨批次共享')
-    export = commands.add_parser('export-batch', help='逐公司校验、保留失败记录并分类导出 JSON/HTML')
-    export.add_argument('--batch', type=Path, required=True, help='批次目录的 batch.json')
+    source.add_argument('--input', type=Path, help='One company, UTF-8 JSON')
+    source.add_argument('--csv', type=Path, help='Company CSV')
+    prepare.add_argument('--out-dir', type=Path, help='New output directory; defaults to results/date_batchNN')
+    prepare.add_argument('--as-of', help='Research cutoff YYYY-MM-DD; defaults to today in Asia/Shanghai')
+    prepare.add_argument('--encoding', default='utf-8-sig', help='CSV encoding: utf-8-sig or gb18030')
+    prepare.add_argument('--supplementary-file', type=Path, help='UTF-8 supplementary material for one company')
+    prepare.add_argument('--prompt-file', type=Path, help='Custom prompt, versioned by content across batches')
+    export = commands.add_parser('export-batch', help='Validate records and export report/process JSON and HTML')
+    export.add_argument('--batch', type=Path, required=True, help='batch.json in the prepared batch')
     return root
 
 

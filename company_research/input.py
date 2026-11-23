@@ -64,7 +64,7 @@ def parse_date(value, path):
             raise ValueError(value)
         return parsed
     except ValueError as exc:
-        raise TaskError("invalid_date", path, "日期必须是有效的 YYYY-MM-DD。") from exc
+        raise TaskError("invalid_date", path, "Use a valid YYYY-MM-DD date.") from exc
 
 
 def today_shanghai():
@@ -78,12 +78,12 @@ def today_shanghai():
 
 def normalize_company(value):
     if not isinstance(value, dict) or set(value) - set(FIELDS.values()):
-        raise TaskError("invalid_company", "company", "仅接受公司名称、官网、分类和 Logo URL，不接受备注或额外键。")
+        raise TaskError("invalid_company", "company", "Accept only company name, website, classification and Logo URL fields.")
     result = {key: value.get(key, "") for key in FIELDS.values()}
     if any(not isinstance(v, str) for v in result.values()):
         raise TaskError("invalid_company", "company", "公司输入字段必须为字符串。")
     if not (result["name_zh"].strip() or result["name_en"].strip()):
-        raise TaskError("missing_name", "company", "至少提供一个非空公司名称。")
+        raise TaskError("missing_name", "company", "Provide at least one non-empty company name.")
     logo = result['logo_url']
     if logo:
         try:
@@ -132,7 +132,7 @@ def task_for_company(company, reference, *, as_of=None, supplementary_material='
             "report_template": TEMPLATE,
             "source_types": SOURCE_TYPES.copy(), "source_priority": SOURCE_PRIORITY.copy(),
             "window": {"start": first.isoformat(), "end": cutoff.isoformat()},
-            "max_developments": 5, "body_han_min": 800, "body_han_max": 1500,
+            "max_developments": 5, "body_word_min": 400, "body_word_max": 900,
             "sections": ["basic_info", "overview", "business", "global_presence", "developments"],
             "exclude_remarks": True,
         },

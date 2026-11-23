@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "company-research-toolkit"
-version = "1.4.3"
-description = "Local-agent company overseas-business research toolkit"
+name = "company-research-toolkit-en-preview"
+version = "1.4.3+en.1"
+description = "Experimental English company research toolkit; non-China commercial scope"
 requires-python = ">=3.11"
 dependencies = ["jsonschema==4.26.0"]
 

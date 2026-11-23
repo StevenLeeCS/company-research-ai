@@ -2,7 +2,7 @@
   "type": "object",
   "properties": {
     "language": {
-      "const": "zh-CN"
+      "const": "en"
     },
     "generated_on": {
       "type": "string",
@@ -147,7 +147,7 @@
               "const": "legal_name"
             },
             "label": {
-              "const": "法定主体或所属主体"
+              "const": "Legal entity / parent"
             }
           }
         },
@@ -157,7 +157,7 @@
               "const": "founded"
             },
             "label": {
-              "const": "成立时间"
+              "const": "Founded"
             }
           }
         },
@@ -167,7 +167,7 @@
               "const": "headquarters"
             },
             "label": {
-              "const": "总部"
+              "const": "Headquarters"
             }
           }
         },
@@ -177,7 +177,7 @@
               "const": "listing"
             },
             "label": {
-              "const": "上市情况"
+              "const": "Listing status"
             }
           }
         },
@@ -187,7 +187,7 @@
               "const": "employees"
             },
             "label": {
-              "const": "员工人数"
+              "const": "Employees"
             }
           }
         },
@@ -197,7 +197,7 @@
               "const": "revenue"
             },
             "label": {
-              "const": "营业收入"
+              "const": "Annual revenue"
             }
           }
         },
@@ -207,7 +207,7 @@
               "const": "current_year_revenue"
             },
             "label": {
-              "const": "今年营业收入"
+              "const": "Current-year revenue"
             }
           }
         },
@@ -217,7 +217,7 @@
               "const": "international_revenue"
             },
             "label": {
-              "const": "国际业务收入"
+              "const": "International revenue"
             }
           }
         },
@@ -227,7 +227,7 @@
               "const": "international_revenue_share"
             },
             "label": {
-              "const": "国际收入占比"
+              "const": "International revenue share"
             }
           }
         },
@@ -237,7 +237,7 @@
               "const": "sales_coverage"
             },
             "label": {
-              "const": "销售覆盖国家及地区"
+              "const": "Sales coverage"
             }
           }
         }
@@ -832,7 +832,7 @@
             {
               "properties": {
                 "region": {
-                  "const": "亚洲"
+                  "const": "Asia"
                 },
                 "countries": {
                   "minItems": 1,
@@ -843,7 +843,7 @@
             {
               "properties": {
                 "region": {
-                  "const": "欧洲"
+                  "const": "Europe"
                 },
                 "countries": {
                   "minItems": 1,
@@ -854,7 +854,7 @@
             {
               "properties": {
                 "region": {
-                  "const": "非洲"
+                  "const": "Africa"
                 },
                 "countries": {
                   "minItems": 1,
@@ -865,7 +865,7 @@
             {
               "properties": {
                 "region": {
-                  "const": "北美洲"
+                  "const": "North America"
                 },
                 "countries": {
                   "minItems": 1,
@@ -876,7 +876,7 @@
             {
               "properties": {
                 "region": {
-                  "const": "南美洲"
+                  "const": "South America"
                 },
                 "countries": {
                   "minItems": 1,
@@ -887,7 +887,7 @@
             {
               "properties": {
                 "region": {
-                  "const": "大洋洲"
+                  "const": "Oceania"
                 },
                 "countries": {
                   "minItems": 1,
@@ -991,7 +991,7 @@
             {
               "properties": {
                 "region": {
-                  "const": "亚洲"
+                  "const": "Asia"
                 },
                 "countries": {
                   "minItems": 1,
@@ -1002,7 +1002,7 @@
             {
               "properties": {
                 "region": {
-                  "const": "欧洲"
+                  "const": "Europe"
                 },
                 "countries": {
                   "minItems": 1,
@@ -1013,7 +1013,7 @@
             {
               "properties": {
                 "region": {
-                  "const": "非洲"
+                  "const": "Africa"
                 },
                 "countries": {
                   "minItems": 1,
@@ -1024,7 +1024,7 @@
             {
               "properties": {
                 "region": {
-                  "const": "北美洲"
+                  "const": "North America"
                 },
                 "countries": {
                   "minItems": 1,
@@ -1035,7 +1035,7 @@
             {
               "properties": {
                 "region": {
-                  "const": "南美洲"
+                  "const": "South America"
                 },
                 "countries": {
                   "minItems": 1,
@@ -1046,7 +1046,7 @@
             {
               "properties": {
                 "region": {
-                  "const": "大洋洲"
+                  "const": "Oceania"
                 },
                 "countries": {
                   "minItems": 1,
@@ -1336,7 +1336,7 @@
                   "const": null
                 },
                 "title": {
-                  "const": "补充资料"
+                  "const": "Supplementary material"
                 }
               }
             },
@@ -1354,7 +1354,7 @@
       }
     },
     "report_template": {
-      "const": "core-v4"
+      "const": "core-v4-en-preview"
     }
   },
   "required": [

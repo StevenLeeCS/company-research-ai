@@ -135,12 +135,6 @@
         "max_developments": {
           "const": 5
         },
-        "body_han_min": {
-          "const": 800
-        },
-        "body_han_max": {
-          "const": 1500
-        },
         "sections": {
           "const": [
             "basic_info",
@@ -161,15 +155,21 @@
           ]
         },
         "report_template": {
-          "const": "core-v4"
+          "const": "core-v4-en-preview"
+        },
+        "body_word_min": {
+          "const": 400
+        },
+        "body_word_max": {
+          "const": 900
         }
       },
       "required": [
         "source_types",
         "window",
         "max_developments",
-        "body_han_min",
-        "body_han_max",
+        "body_word_min",
+        "body_word_max",
         "sections",
         "exclude_remarks",
         "report_template"

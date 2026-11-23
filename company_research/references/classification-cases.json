@@ -1,156 +1,104 @@
 {
   "schema_version": "1.1",
-  "updated_on": "2026-10-26",
-  "purpose": "分类编辑的历史案例；不是公司现状数据库，也不是新的研究提示词。",
-  "usage": "先读索引，只取相关案例。主要商品类别按默认展示口径处理；明确问题、编辑建议、待核实及正向保留分别判断，案例不能代替本次来源。",
+  "updated_on": "2026-11-06",
+  "purpose": "English adaptations of historical classification examples, not a company-fact database or model evaluation.",
+  "usage": "Read one or two matching cases. Preserve real deliverables, scope, dates and limits. Case count and category count are not scoring rules. The original historical facts have not been re-researched.",
   "cases": [
     {
       "id": "C01",
-      "title": "上位品类与单一平台不平级",
-      "tags": [
-        "层级混用",
-        "型号平台"
-      ],
-      "assessment": "明确问题",
+      "updated_on": "2026-11-06",
+      "title": "Do not place a broad category and one integrated platform at the same level",
+      "assessment": "confirmed issue",
       "origin": {
-        "company": "宇树科技",
+        "company": "Unitree",
         "research_as_of": "2026-10-19",
         "evidence": [
-          "人形机器人",
-          "研究型集成人形平台",
-          "消费及教育四足机器人",
-          "工业四足及轮足机器人"
+          "Humanoid robots; research-integrated humanoid platform; consumer/education quadrupeds; industrial quadruped/wheeled robots."
         ]
       },
-      "before": "人形机器人与研究型集成人形平台并列。",
-      "recommended": "主类保留四足及轮足机器人、人形机器人等不同形态；消费、教育和工业场景放描述，H2 Plus并入人形机器人，保留合作配置及计划供应状态。",
-      "reason": "后者属于前者中的具体集成方案。",
-      "exception": "合并不抹去合作方或计划供应状态；有独立交付依据的开发底盘、平台不因名称含“平台”而一律并入整机。",
-      "expected_action": "合并上下位；保留配置、归属和状态。"
+      "before": "Humanoid robots; research-integrated humanoid platform; consumer/education quadrupeds; industrial quadruped/wheeled robots.",
+      "recommended": "Use stable robot forms as major categories; put home, education and industrial scenarios in descriptions. Place H2 Plus within the humanoid category, retaining its partner configuration and planned supply.",
+      "exception": "A genuinely separately supplied development chassis/platform can remain separate. Merging must not erase partner attribution or planned status.",
+      "expected_action": "Use stable robot forms as major categories; put home, education and industrial scenarios in descriptions. Place H2 Plus within the humanoid category, retaining its partner configuration and planned supply."
     },
     {
       "id": "C02",
-      "title": "场景分支收进描述，独立用途保留",
-      "tags": [
-        "粒度过细",
-        "用途差异"
-      ],
-      "assessment": "默认展示口径",
+      "updated_on": "2026-11-06",
+      "title": "Merge scenario branches without losing genuinely different goods",
+      "assessment": "display convention",
       "origin": {
-        "company": "西啡科技",
+        "company": "SCISHARE",
         "research_as_of": "2026-10-19",
         "evidence": [
-          "家庭及酒店胶囊咖啡机",
-          "办公及商业胶囊咖啡机",
-          "便携胶囊咖啡机",
-          "奶泡机",
-          "气泡水机",
-          "咖啡附件"
+          "Home/hotel, office/commercial and portable capsule machines; milk frothers; sparkling-water machines; coffee accessories."
         ]
       },
-      "before": "家庭酒店、办公商用、便携胶囊咖啡机各占一个主要品类。",
-      "recommended": "先以咖啡机、奶泡机、气泡水机、咖啡配件概括，再检查重要商品是否遗漏；家用、酒店、办公、便携及胶囊冲煮差异放描述，系列和机型放对应字段。",
-      "reason": "先确定能完整说明经营范围的商品大类，再保留必要差异；每种场景、功能或使用工序不自动成为主类。",
-      "exception": "采购目录可按用户要求细分；奶泡、气泡水等真正不同的商品范围不能消失。但能在大类与描述中清楚呈现时，不仅因工序或功能不同继续拆分。",
-      "expected_action": "先归并相近分支，再核对商品范围；保留必要区别而非每项功能一类。"
+      "before": "Home/hotel, office/commercial and portable capsule machines; milk frothers; sparkling-water machines; coffee accessories.",
+      "recommended": "Start with coffee machines, milk frothers, sparkling-water machines and accessories. Put home/hotel/office/portable and brewing variants in descriptions and models in their fields.",
+      "exception": "A procurement request can require finer granularity. Do not erase the genuinely different frothing or sparkling-water product, but a workflow/function alone does not force a peer category.",
+      "expected_action": "Start with coffee machines, milk frothers, sparkling-water machines and accessories. Put home/hotel/office/portable and brewing variants in descriptions and models in their fields."
     },
     {
       "id": "C03",
-      "title": "不能用其他隐藏独立商品类别",
-      "tags": [
-        "合并过度",
-        "数量上限"
-      ],
-      "assessment": "明确问题",
+      "updated_on": "2026-11-06",
+      "title": "Do not hide major merchandise behind Other",
+      "assessment": "confirmed issue",
       "origin": {
-        "company": "名创优品",
+        "company": "MINISO",
         "research_as_of": "2026-10-19",
         "evidence": [
-          "包袋、文具及家居日用品",
-          "美妆个护、香氛及其他生活品类",
-          "美国目录还经营美妆个护、香氛、电子配件、食品饮料和宠物相关商品，各市场以当地门店实际类别为准。"
+          "Bags, stationery and household goods were combined; beauty/fragrance/other concealed electronics, food and pet goods."
         ]
       },
-      "before": "包袋、文具、家居合成一类；美妆香氛及其他又包住电子配件、食品饮料和宠物用品。",
-      "recommended": "将已读目录支持的包袋、文具、家居用品、美妆个护、香氛、电子配件、食品饮料、宠物用品等主要类别分别呈现；IP、款式、规格和单个SKU放描述。",
-      "reason": "本例纠正“其他”掩盖经营范围，不要求每项功能独立成类；先看商品大类及描述能否完整说明业务。",
-      "exception": "建议清单不是固定数量，具体范围须有本次证据；能在同一大类及描述清楚呈现时合并，不借本例把每个功能、工序或商品逐项拆类，也不为补齐清单扩张经营范围。",
-      "expected_action": "先概括，再拆开仍被隐藏的重要商品范围；不把功能差异直接当成主类差异。"
+      "before": "Bags, stationery and household goods were combined; beauty/fragrance/other concealed electronics, food and pet goods.",
+      "recommended": "Retain the major merchandise ranges supported by the read catalogue; leave licensed IP, style, specifications and SKUs within descriptions.",
+      "exception": "No fixed count and no importing an old range into a new market. Split only when a broader category plus description still hides a meaningful offering.",
+      "expected_action": "Retain the major merchandise ranges supported by the read catalogue; leave licensed IP, style, specifications and SKUs within descriptions."
     },
     {
       "id": "C04",
-      "title": "保留真实品牌并说明角色，拆开混合产品",
-      "tags": [
-        "品牌归属",
-        "不同交付混合"
-      ],
-      "assessment": "编辑建议与明确问题",
+      "updated_on": "2026-11-06",
+      "title": "Preserve real brands and roles; separate different deliverables",
+      "assessment": "mixed editorial and confirmed issue",
       "origin": {
-        "company": "鹰角网络",
+        "company": "HYPERGRYPH",
         "research_as_of": "2026-10-20",
         "evidence": [
-          "HYPERGRYPH",
-          "GRYPHLINE",
-          "COREBLAZER",
-          "Monster Siren Records（MSR／塞壬唱片）",
-          "玩家社区与IP商品",
-          "多平台角色扮演游戏",
-          "买断制移动角色扮演游戏",
-          "多人合作冒险游戏"
+          "Development, publishing, investment and music identities were flattened; community software and physical IP merchandise were combined."
         ]
       },
-      "before": "研发、发行、投资和音乐品牌平铺；玩家社区与IP实体商品合列。",
-      "recommended": "保留有证据的品牌并说明研发、发行、投资及音乐角色；同品牌不同游戏类型、平台和收费方式收拢为电子游戏，作品放代表产品；玩家社区软件与实体IP商品分开，商品种类在描述中保持可辨。",
-      "reason": "品牌角色不等于品牌不存在；游戏类型、终端和收费方式不单独决定主品类，社区软件与实体商品则有实质交付差异。",
-      "exception": "brands数组不能表达树时用描述说明；不新增层级字段，不把条目数当同级消费品牌数。",
-      "expected_action": "保留品牌与角色；收拢游戏分支；拆开社区软件与实体商品。",
-      "judgments": [
-        {
-          "part": "品牌归属与角色说明",
-          "assessment": "编辑建议"
-        },
-        {
-          "part": "社区软件与实体商品混列",
-          "assessment": "明确问题"
-        }
-      ]
+      "before": "Development, publishing, investment and music identities were flattened; community software and physical IP merchandise were combined.",
+      "recommended": "Keep evidenced identities and explain their roles. Games under one brand can be summarized as video games, with works as representatives. Separate community software from physical merchandise.",
+      "exception": "A flat brands array does not mean equivalent consumer brands. Use descriptions for roles rather than inventing hierarchy fields; do not infer brand count from product count.",
+      "expected_action": "Keep evidenced identities and explain their roles. Games under one brand can be summarized as video games, with works as representatives. Separate community software from physical merchandise."
     },
     {
       "id": "C05",
-      "title": "活动名称的品牌身份须有证据",
-      "tags": [
-        "品牌待核实",
-        "行业产品用语"
-      ],
-      "assessment": "待核实",
+      "updated_on": "2026-11-06",
+      "title": "An event name needs evidence before it becomes a brand",
+      "assessment": "pending identity",
       "origin": {
-        "company": "道旅科技",
+        "company": "DidaTravel",
         "research_as_of": "2026-10-19",
         "evidence": [
-          "Dida Engage",
-          "面向旅游供应商与销售商的行业活动系列，包含客源市场本地交流、酒店伙伴活动和年度全球会议。",
-          "酒店分销"
+          "An activity or campaign was treated as a service brand."
         ]
       },
-      "before": "Dida Engage定义为行业活动系列，但列作与主品牌并列的品牌。",
-      "recommended": "核实官方明确称谓；证据未充分呈现时作为主品牌下活动系列保留，证实为服务品牌后可单列并注明所属。",
-      "reason": "具名活动与独立品牌之间缺少充分定性；现有记录并非足以断言它不是品牌。",
-      "exception": "旅游产品是正常行业用语，可保留，但不能暗示自营酒店、车队或景区。",
-      "expected_action": "保留疑问与活动内容；不武断认定品牌；说明分销性质。"
+      "before": "An activity or campaign was treated as a service brand.",
+      "recommended": "Check the official designation. Keep a campaign/series within the existing brand until independent service-brand identity is supported.",
+      "exception": "Travel product is normal industry terminology, but does not prove ownership of hotels, vehicles or attractions.",
+      "expected_action": "Check the official designation. Keep a campaign/series within the existing brand until independent service-brand identity is supported."
     },
     {
       "id": "C06",
-      "title": "SDK和文档不自动等于独立服务",
-      "tags": [
-        "配套支持",
-        "服务待核实"
-      ],
-      "assessment": "待核实",
+      "updated_on": "2026-11-06",
+      "title": "SDKs and documentation do not automatically establish a service",
+      "assessment": "evidence boundary",
       "origin": {
-        "company": "影目科技",
+        "company": "INMO",
         "research_as_of": "2026-10-19",
         "evidence": [
-          "AIR3开发者资源与文档支持"
+          "Developer tools/documentation accompanied a device ecosystem."
         ],
         "sources": [
           {
@@ -163,28 +111,21 @@
           }
         ]
       },
-      "before": "AIR3公开开发资源与文档支持单列主营服务。",
-      "recommended": "现有证据只支持开发生态或设备配套说明；有独立开发交付或技术服务证据后再单列。",
-      "reason": "服务判断需要对象和实际交付，公开资源入口本身不充分。",
-      "exception": "不全面排除SDK或技术支持服务；是否收费不是决定条件。",
-      "expected_action": "配套资源暂不单列；保留独立服务的证据条件。"
+      "before": "Developer tools/documentation accompanied a device ecosystem.",
+      "recommended": "Treat the existing evidence as product/developer support unless a separately supplied development deliverable or technical service is actually evidenced.",
+      "exception": "Do not ban SDK or technical-support services; charging a fee is not the deciding criterion.",
+      "expected_action": "Treat the existing evidence as product/developer support unless a separately supplied development deliverable or technical service is actually evidenced."
     },
     {
       "id": "C07",
-      "title": "茶饮与小食分别概括，示范店不自动变服务",
-      "tags": [
-        "餐饮粒度",
-        "试点与服务"
-      ],
-      "assessment": "默认展示口径与待核实",
+      "updated_on": "2026-11-06",
+      "title": "Summarize drinks and evidenced snacks; do not turn a demonstration into a service",
+      "assessment": "display and evidence boundary",
       "origin": {
-        "company": "快乐柠檬",
+        "company": "Happy Lemon",
         "research_as_of": "2026-10-19",
         "evidence": [
-          "岩盐芝士茶",
-          "冰沙、柠檬冰饮与热茶",
-          "零售场景智能茶饮运营方案（美国示范项目）",
-          "鸡蛋仔小食"
+          "Milk tea, pure tea, fruit tea, toppings and cold-drink branches were split as peers; a demonstration store implied a service."
         ],
         "sources": [
           {
@@ -193,37 +134,21 @@
           }
         ]
       },
-      "before": "按奶盖、饮品类型、风味、温度交叉分类；示范店调饮系统列为对外运营方案。",
-      "recommended": "先概括为茶饮和有证据的小食；奶茶、纯茶、果茶、奶盖、冷饮分支及鸡蛋仔等在对应描述展开。餐饮的配方与烹制方式通常留在描述，不复刻菜单分组；示范店先作背景，确认独立对外交付后再列服务。",
-      "reason": "本工具的经营概览按主要商品类别展示，不复刻菜单；茶饮类中若包含无茶底的冰沙等调制饮品，须如实说明，不改写其配方。自用项目不证明对第三方提供服务。",
-      "exception": "小食须有本次证据，不凑两类；汤制、干拌、炒制等烹制差异本身不足以新增主类。不同商品范围仍须清楚，有证据的加盟支持、活动餐饮保留；不同市场供应分别说明。",
-      "expected_action": "先归并餐饮商品，再描述菜单与工艺；保留有证据的独立服务及市场状态，不以烹制形态区别直接保留细类。",
-      "judgments": [
-        {
-          "part": "菜单粒度",
-          "assessment": "默认展示口径"
-        },
-        {
-          "part": "示范项目作为独立服务",
-          "assessment": "待核实"
-        }
-      ]
+      "before": "Milk tea, pure tea, fruit tea, toppings and cold-drink branches were split as peers; a demonstration store implied a service.",
+      "recommended": "Summarize as tea drinks and any evidenced snacks; describe flavours, recipes and egg waffles within those ranges. Confirm independent external delivery before listing a demonstrated capability as a service.",
+      "exception": "Do not invent snacks to reach two categories. Cooking method alone is not a category. Preserve evidenced franchise or catering delivery and actual market differences.",
+      "expected_action": "Summarize as tea drinks and any evidenced snacks; describe flavours, recipes and egg waffles within those ranges. Confirm independent external delivery before listing a demonstrated capability as a service."
     },
     {
       "id": "C08",
-      "title": "明确的子品牌应保留",
-      "tags": [
-        "正向保留",
-        "真实子品牌"
-      ],
-      "assessment": "正向保留",
+      "updated_on": "2026-11-06",
+      "title": "Preserve a genuinely designated sub-brand",
+      "assessment": "positive retention",
       "origin": {
-        "company": "内外",
+        "company": "NEIWAI",
         "research_as_of": "2026-10-19",
         "evidence": [
-          "NEIWAI",
-          "NEIWAI ACTIVE",
-          "内外旗下独立运动品牌，将身体活动需求应用于运动服饰，国际站有明确联名商品。"
+          "A genuine professional/active sub-brand risked being merged into the parent."
         ],
         "sources": [
           {
@@ -232,50 +157,38 @@
           }
         ]
       },
-      "before": "NEIWAI与NEIWAI ACTIVE同时存在，后者有旗下独立运动品牌的证据。",
-      "recommended": "保留两品牌并说明所属与角色，产品类别在各自品牌下概括；同类商品不作为合并品牌的理由，系列与联名不升级为品牌。",
-      "reason": "品牌身份按官方定位与归属判断，产品粒度另行判断；品牌字段不等于独立法人或同级组织。",
-      "exception": "ACTIVE等后缀、独立产品页或名称本身不证明品牌；须核对官方定位。主品牌、旗下品牌及专业品牌分别说明角色，不把同一商品类别强行压成一个品牌。",
-      "expected_action": "品牌有据则保留并说明层级，产品分别概括；不因商品相同删品牌。"
+      "before": "A genuine professional/active sub-brand risked being merged into the parent.",
+      "recommended": "Keep supported brands and their roles; summarize products within each brand. Do not merge brands merely because they sell similar goods.",
+      "exception": "An ACTIVE suffix, name or independent product page alone is not brand evidence; series and collaborations do not automatically become brands.",
+      "expected_action": "Keep supported brands and their roles; summarize products within each brand. Do not merge brands merely because they sell similar goods."
     },
     {
       "id": "C09",
-      "title": "软件产品与独立托管API可同时存在",
-      "tags": [
-        "正向保留",
-        "数字产品与服务"
-      ],
-      "assessment": "正向保留",
+      "updated_on": "2026-11-06",
+      "title": "Software and independently hosted APIs may both be real deliverables",
+      "assessment": "positive retention",
       "origin": {
-        "company": "深度求索",
+        "company": "DeepSeek",
         "research_as_of": "2026-10-20",
         "evidence": [
-          "模型与开放权重",
-          "官方对话应用",
-          "智能体桌面软件",
-          "开发者API服务"
+          "Software/model access and hosted inference had different deliveries."
         ]
       },
-      "before": "模型与开放权重、对话应用、桌面软件列作产品，开发者API列作服务。",
-      "recommended": "交付不同且有证据时保留；API及其同范围子接口可合并介绍，不重复计算相同调用服务。",
-      "reason": "使用同一基础模型不代表下载的软件与托管调用是同一交付。",
-      "exception": "本例只复用分类逻辑，不沿用旧模型版本、价格、功能或开放状态。",
-      "expected_action": "保留不同交付；不按同一底层技术强行合并。"
+      "before": "Software/model access and hosted inference had different deliveries.",
+      "recommended": "Keep both when supported; consolidate an API and its same-scope subinterfaces instead of counting identical calls twice.",
+      "exception": "Reuse the classification reasoning only, not old model versions, price, capabilities or availability.",
+      "expected_action": "Keep both when supported; consolidate an API and its same-scope subinterfaces instead of counting identical calls twice."
     },
     {
       "id": "C10",
-      "title": "实质定制交付不属于普通售后",
-      "tags": [
-        "正向保留",
-        "OEM/ODM"
-      ],
-      "assessment": "正向保留",
+      "updated_on": "2026-11-06",
+      "title": "Substantive customization differs from ordinary support",
+      "assessment": "positive retention",
       "origin": {
-        "company": "康尔",
+        "company": "Kanger",
         "research_as_of": "2026-10-19",
         "evidence": [
-          "OEM/ODM与自有品牌定制",
-          "面向通过资格确认的批发、租赁和企业合作方，提供专属设计、品牌标识、包装及定制产品线；按样品、起订量、生产周期及运输条款确认实际交付。"
+          "Custom design, branding and packaging were substantive external deliverables."
         ],
         "sources": [
           {
@@ -284,83 +197,55 @@
           }
         ]
       },
-      "before": "KingCamp为符合条件的合作方提供OEM/ODM与自有品牌定制。",
-      "recommended": "保留独立服务，并说明合作对象、设计标识包装等实际交付及资格限制。",
-      "reason": "有明确对象与定制内容，不是仅有保修或订单咨询。",
-      "exception": "不能因为硬件品牌就默认存在OEM/ODM；普通批发或贴标字样也须核查实际交付。",
-      "expected_action": "保留独立定制服务及范围。"
+      "before": "Custom design, branding and packaging were substantive external deliverables.",
+      "recommended": "Preserve the independent service with actual partner/customer, deliverables and eligibility limits.",
+      "exception": "Do not infer OEM/ODM simply from hardware manufacturing; ordinary wholesale or a logo claim needs real delivery evidence.",
+      "expected_action": "Preserve the independent service with actual partner/customer, deliverables and eligibility limits."
     },
     {
       "id": "C11",
-      "title": "品类多不等于分类错误",
-      "tags": [
-        "正向保留",
-        "数量上限"
-      ],
-      "assessment": "正向保留",
+      "updated_on": "2026-11-06",
+      "title": "Many useful categories are not automatically an error",
+      "assessment": "positive retention",
       "origin": {
-        "company": "理邦仪器",
+        "company": "EDAN",
         "research_as_of": "2026-10-19",
         "evidence": [
-          "即时检测与血气采血",
-          "血液分析与配套试剂",
-          "超声影像",
-          "病人监护与遥测",
-          "心电诊断与工作站",
-          "妇产科与盆底康复",
-          "动物健康",
-          "医疗设备信息连接"
+          "Clinical uses, animal health and information delivery could disappear in one generic medical-equipment label."
         ]
       },
-      "before": "EDAN有八类覆盖不同临床用途、动物健康及设备连接的产品。",
-      "recommended": "先尝试用主要商品类别和描述完整表达，再保留无法合并表达的临床用途、动物健康和独立信息交付；不压成单一医疗设备，也不要求固定八类。",
-      "reason": "本例防止遗漏重要专业业务；并非所有功能差异都应单列，条目数不决定分类质量。",
-      "exception": "先判断业务能否完整呈现，不借本例为任意细分辩护；不同市场注册与供应范围仍须限定，不能为减少数量删除重要用途。",
-      "expected_action": "核对归并后仍清晰保留专业范围，不定数量，也不逐功能拆分。"
+      "before": "Clinical uses, animal health and information delivery could disappear in one generic medical-equipment label.",
+      "recommended": "First try a useful major-category summary, then retain distinct clinical uses, animal-health business and independently supplied information delivery that cannot be clearly represented within it.",
+      "exception": "No required eight-category answer; do not defend arbitrary microcategories or erase market registration and supply limitations.",
+      "expected_action": "First try a useful major-category summary, then retain distinct clinical uses, animal-health business and independently supplied information delivery that cannot be clearly represented within it."
     },
     {
       "id": "C12",
-      "title": "研发阶段和载荷不替代稳定主品类",
-      "tags": [
-        "阶段混入分类",
-        "状态保留"
-      ],
-      "assessment": "明确问题",
+      "updated_on": "2026-11-06",
+      "title": "Development stage and payload are not stable category boundaries",
+      "assessment": "mixed editorial and status issue",
       "origin": {
-        "company": "峰飞航空",
+        "company": "AutoFlight",
         "research_as_of": "2026-10-19",
         "evidence": [
-          "无人货运及消防eVTOL",
-          "载人eVTOL",
-          "大吨位eVTOL研发平台",
-          "水上起降与能源配套平台"
+          "Aircraft categories mixed payload, platform and development stage."
         ]
       },
-      "before": "货运、载人与大吨位研发平台平级分类。",
-      "recommended": "航空器主类按稳定用途或形态统一概括，平台、载荷与研发阶段放描述；独立起降与能源设施可保留。",
-      "reason": "按用途、载荷、研发阶段混用会交叉，阶段也会随时间改变。",
-      "exception": "合并不代表研发产品已商业运营，不删历史平台或未来计划限定。",
-      "expected_action": "统一分类标准；保留状态及独立设施。"
+      "before": "Aircraft categories mixed payload, platform and development stage.",
+      "recommended": "Summarize aircraft using stable purposes/forms; describe payload, platform and development stage. Independently supplied takeoff/landing or energy infrastructure may remain separate.",
+      "exception": "Merging does not establish commercial operation. Preserve historical-platform and future-plan qualifications.",
+      "expected_action": "Summarize aircraft using stable purposes/forms; describe payload, platform and development stage. Independently supplied takeoff/landing or energy infrastructure may remain separate."
     },
     {
       "id": "C13",
-      "title": "彩妆按商品大类概括，香氛护理与工具分别说明",
-      "tags": [
-        "默认展示口径",
-        "部位细分",
-        "混合用途"
-      ],
-      "assessment": "默认展示口径",
+      "updated_on": "2026-11-06",
+      "title": "Use major cosmetics categories; keep fragrance, care and tools distinguishable",
+      "assessment": "display convention",
       "origin": {
-        "company": "花知晓",
+        "company": "Flower Knows",
         "research_as_of": "2026-10-19",
         "evidence": [
-          "底妆、腮红与面部修饰",
-          "眼妆",
-          "唇妆",
-          "香氛与手部护理",
-          "美妆工具、配件与礼盒",
-          "以香水、固体香氛和护手霜延伸彩妆之外的香气与护理用途，香氛运输条件与普通彩妆有所不同。"
+          "Complexion, eye/lip menus and effects obscured major goods; gift boxes became a category."
         ],
         "sources": [
           {
@@ -377,21 +262,10 @@
           }
         ]
       },
-      "before": "底妆、眼妆、唇妆分别列主品类；香氛与手部护理合列，美妆工具、配件与礼盒合列。",
-      "recommended": "主类采用彩妆、香氛、护肤、美妆工具及配件；底妆、眼妆、唇妆及不同妆效在彩妆描述展开，护手霜归护肤。礼盒是组合形式，不单独作为主营类别。",
-      "reason": "使用部位与妆效属于彩妆内部差异；香氛、护理和上妆工具的用途不同，合并时不能遮蔽这些范围。",
-      "exception": "只保留本次资料核实的商品，不把历史护手霜等范围推定为各市场当前供应；若配件包含独立饰品用途，在描述中分清，必要时单列。",
-      "expected_action": "合并彩妆部位分支，分清香氛、护理与工具，保留产品范围而非压缩条目数。",
-      "judgments": [
-        {
-          "part": "底妆、眼妆、唇妆的合并",
-          "assessment": "默认展示口径"
-        },
-        {
-          "part": "香氛与手部护理用途混列",
-          "assessment": "默认展示口径"
-        }
-      ]
+      "before": "Complexion, eye/lip menus and effects obscured major goods; gift boxes became a category.",
+      "recommended": "Summarize evidenced colour cosmetics, fragrance, skincare and beauty tools/accessories; describe complexion/eye/lip and effects within cosmetics. Hand cream is care; a gift box is a bundle format.",
+      "exception": "Only use the current task evidence. Do not assume historical care goods are currently supplied everywhere; preserve genuinely independent jewellery/accessory uses when needed.",
+      "expected_action": "Summarize evidenced colour cosmetics, fragrance, skincare and beauty tools/accessories; describe complexion/eye/lip and effects within cosmetics. Hand cream is care; a gift box is a bundle format."
     }
   ]
 }

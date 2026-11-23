@@ -98,8 +98,8 @@ def prepare_batch(source, *, kind, out_dir=None, as_of=None, encoding='utf-8-sig
     records, contents = [], {}
     for row in rows:
         number, company = row['record_number'], row['company']
-        name = company['name_zh'].strip() or company['name_en'].strip() or '公司'
-        safe_name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', '_', name).strip('. ')[:64] or '公司'
+        name = company['name_zh'].strip() or company['name_en'].strip() or 'Company'
+        safe_name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', '_', name).strip('. ')[:64] or 'Company'
         identifier = f'{number:03d}_{safe_name}'
         entry = {'id': identifier, 'record_number': number, 'company': company, 'status': 'pending',
                  'error': row['error'], 'task_id': None, 'task': None, 'result': None, 'artifacts': {}}
@@ -132,7 +132,7 @@ def prepare_batch(source, *, kind, out_dir=None, as_of=None, encoding='utf-8-sig
         parent.mkdir(parents=True, exist_ok=True)
         index = 1
         while True:
-            root = parent / f'{today_shanghai()}_批次{index:02d}'
+            root = parent / f'{today_shanghai()}_batch{index:02d}'
             try:
                 root.mkdir()
                 break
@@ -143,7 +143,7 @@ def prepare_batch(source, *, kind, out_dir=None, as_of=None, encoding='utf-8-sig
         try:
             root.mkdir(parents=True, exist_ok=False)
         except FileExistsError as exc:
-            raise TaskError('output_exists', root, '批次目录已存在，请选择新目录。') from exc
+            raise TaskError('output_exists', root, 'This batch directory already exists; choose a new directory.') from exc
     root = root.resolve()
     protected = [source] + ([prompt_file] if prompt_file else []) + ([supplementary_file] if supplementary_file else [])
     shared_prompt = store_shared_prompt(root, manifest, prompt, protected)
@@ -154,7 +154,7 @@ def prepare_batch(source, *, kind, out_dir=None, as_of=None, encoding='utf-8-sig
     warnings = [{'code': 'duplicate_company' if row['status'] == 'duplicate' else 'invalid_company_row',
                  'path': f"record[{row['record_number']}]", 'message': row['error']}
                 for row in records if row['status'] in ('duplicate', 'invalid')]
-    return {'ok': ready, 'errors': [] if ready else [{'code': 'no_valid_companies', 'path': 'rows', 'message': '没有可研究的有效公司。'}], 'warnings': warnings,
+    return {'ok': ready, 'errors': [] if ready else [{'code': 'no_valid_companies', 'path': 'rows', 'message': 'No valid company rows to research.'}], 'warnings': warnings,
             'artifacts': {'batch.json': artifacts['batch.json'], 'research-prompt.md': str(shared_prompt)},
             'summary': manifest['summary']}
 

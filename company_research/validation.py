@@ -42,9 +42,9 @@ def body_texts(profile):
 
 
 def validate_profile(task, profile):
-    report = {'ok':False, 'errors':[], 'warnings':[], 'body_han_count':0,
+    report = {'ok':False, 'errors':[], 'warnings':[], 'body_word_count':0,
               'facts_independently_verified':False,
-              'verification_scope':'离线结构、引用、日期与任务一致性；网页内容和事实支持由上游 AI 核对。'}
+              'verification_scope':'Offline structure, citations, dates and task consistency; source content and factual support are checked by the researching agent.'}
     errors, warnings = report['errors'], report['warnings']
     errors.extend(schema_issues('task', task, 'task_schema_error'))
     errors.extend(schema_issues('profile', profile))
@@ -55,7 +55,7 @@ def validate_profile(task, profile):
         errors.append({'code':code,'path':path,'message':message})
 
     if profile.get('report_template') != task['constraints'].get('report_template'):
-        error('template_mismatch', 'report_template', '结果模板标识须与本公司任务一致。')
+        error('template_mismatch', 'report_template', 'The result template must match this company task.')
     errors.extend(template_issues(profile))
 
     def dated(value, path, allow_month=False):
@@ -83,9 +83,9 @@ def validate_profile(task, profile):
     if start != expected_start or end != cutoff:
         error('window_mismatch','task.constraints.window','任务窗口必须是截止日向前 12 个日历月。')
     if profile['task_id'] != task['task_id']:
-        error('task_mismatch','task_id','研究结果不属于当前任务。')
+        error('task_mismatch','task_id','The result does not belong to this task.')
     if profile['input_context'] != task['company']:
-        error('input_changed','input_context','原始公司信息及 Logo URL 必须原样保留。')
+        error('input_changed','input_context','Keep original company header fields and Logo URL unchanged.')
     if profile['reference'] != task['reference']:
         error('reference_mismatch','reference','输入文件关联与任务不一致。')
     if profile['research_as_of'] != task['research_as_of']:
@@ -97,7 +97,7 @@ def validate_profile(task, profile):
     sources = {}
     for i, source in enumerate(profile['sources']):
         if source['id'] in sources:
-            error('duplicate_source',f'sources[{i}].id','来源 ID 重复。')
+            error('duplicate_source',f'sources[{i}].id','Duplicate source ID.')
         sources[source['id']] = source
     def http_host(url, path):
         try:
@@ -121,7 +121,7 @@ def validate_profile(task, profile):
                 return None
             return host
         except (ValueError, TypeError, AttributeError, UnicodeError):
-            error('invalid_url',path,'来源／网站地址必须是无登录凭据的 HTTP(S) URL。')
+            error('invalid_url',path,'Source and website URLs must use HTTP(S) without embedded credentials.')
             return None
 
     for i, source in enumerate(profile['sources']):
@@ -158,7 +158,7 @@ def validate_profile(task, profile):
                     else:
                         for ref in refs:
                             if ref not in sources:
-                                error('unknown_source',field,'引用的来源 ID 不存在：'+ref)
+                                error('unknown_source',field,'Unknown cited source ID: '+ref)
                 elif key in ('as_of','observed_on','statement_date','accessed_on','attempted_on','published_at','generated_on','research_as_of','event_date'):
                     parsed=dated(item,field,allow_month=key=='event_date')
                     limit = operation_day if key in ('generated_on','accessed_on','attempted_on') else cutoff
@@ -174,7 +174,7 @@ def validate_profile(task, profile):
     walk(profile)
     for i,item in enumerate(profile['basic_info']):
         if item['value'] is not None and item['value'] != '-' and not item.get('source_ids'):
-            error('missing_evidence',f'basic_info[{i}].source_ids','已知基本信息必须有来源。')
+            error('missing_evidence',f'basic_info[{i}].source_ids','Known key information requires evidence.')
         if item.get('period'):
             pstart=dated(item['period']['start'],f'basic_info[{i}].period.start')
             pend=dated(item['period']['end'],f'basic_info[{i}].period.end')
@@ -251,28 +251,28 @@ def validate_profile(task, profile):
     if not profile['basic_info']: empties.append('basic_info')
     business=profile['business']
     if profile['quality']['missing_fields'] and profile['status'] != 'partial':
-        error('partial_status_required','status','已声明资料缺失的结果须使用 partial。')
+        error('partial_status_required','status','Use partial when information gaps are declared.')
     if not business['brands'] and not business['services']:
         empties.append('business')
     if not profile['global_presence']['paragraphs'] and not profile['global_presence']['operating_regions']: empties.append('global_presence')
     if not profile['developments']['items']: empties.append('developments')
     for path in empties:
         if not missing_reason(path):
-            error('missing_reason',path,'空区块需要具体缺失或不适用说明。')
+            error('missing_reason',path,'An empty section requires a specific missing/not-applicable reason.')
     if profile['status']=='partial' and not missing:
-        error('missing_reason','quality.missing_fields','部分结果必须说明缺失或限制。')
-    text=''.join(body_texts(profile))
-    count=len(re.findall(r'[\u4e00-\u9fff]',text))
-    report['body_han_count']=count
-    if count<800:
+        error('missing_reason','quality.missing_fields','A partial result must explain its gaps or limitations.')
+    text=' '.join(body_texts(profile))
+    count=len(re.findall(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*",text))
+    report['body_word_count']=count
+    if count<400:
         if profile['status']!='partial' or not missing:
-            error('short_body','overview','正文不足 800 汉字时须标记 partial 并说明资料缺失。')
+            error('short_body','overview','For a body under 400 words, retain partial status and explain the evidence limits.')
         else:
-            warnings.append({'code':'short_body','path':'overview','message':'资料不足，保留有证据的简短介绍。'})
-    elif count>1500:
-        warnings.append({'code':'long_body','path':'overview','message':'正文超过目标篇幅，建议精简。'})
+            warnings.append({'code':'short_body','path':'overview','message':'Limited evidence: retaining a short supported body.'})
+    elif count>900:
+        warnings.append({'code':'long_body','path':'overview','message':'The body exceeds the approximate 900-word target; review for unnecessary repetition.'})
     if profile['status']=='partial':
-        warnings.append({'code':'partial_result','path':'status','message':'结果存在已声明的研究限制。'})
+        warnings.append({'code':'partial_result','path':'status','message':'The report has declared research limitations.'})
     report['ok']=not errors
     return report
 
@@ -319,7 +319,7 @@ def validate_process(task, profile, document):
                     or parts.password is not None or any(c.isspace() for c in row['url'])):
                 raise ValueError(row['url'])
             if is_placeholder_host(parts.hostname):
-                error('placeholder_url', path + '.url', '不能使用占位链接。')
+                error('placeholder_url', path + '.url', 'Placeholder links are not allowed.')
         except (ValueError, UnicodeError):
             error('invalid_url', path + '.url', '失败入口须为无登录凭据的 HTTP(S) URL。')
     result['ok'] = not errors

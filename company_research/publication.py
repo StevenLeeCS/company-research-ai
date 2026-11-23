@@ -35,7 +35,7 @@ def publishable_business(business, default_website=None):
         result = select(record, keys)
         result['website'] = record.get('website') or fallback
         if not result['website']:
-            raise TaskError('missing_business_website', 'business', '每个产品或服务标题须有链接；请提供对应页面、原文或品牌/公司官网。')
+            raise TaskError('missing_business_website', 'business', 'Every product/service title needs a corresponding page, supporting source or relevant brand/company homepage.')
         return result
     def services(items, fallback):
         return [linked(item,['name','description','source_ids','website'], fallback) for item in items]
@@ -108,7 +108,7 @@ def publishable_profile(research):
                for group in ('market_regions', 'operating_regions')}},
         'developments':{'window':deepcopy(research['developments']['window']), 'items':[select(item,['id','title','category','importance','display_date','summary','status',
             'future_plan','source_ids']) for item in research['developments']['items']]},
-        'sources':[dict(select(source, ['id','type','accessed_on','published_at']), title='补充资料', url=None)
+        'sources':[dict(select(source, ['id','type','accessed_on','published_at']), title='Supplementary material', url=None)
             if source['type'] == 'supplementary' else select(source,['id','title','url','type','accessed_on','published_at','report_period','evidence_pages'])
             for source in research['sources']],
     }

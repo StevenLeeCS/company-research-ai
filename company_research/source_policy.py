@@ -13,23 +13,23 @@ SOURCE_PRIORITY = ['supplementary', 'official', 'other']
 ATTACHMENT_FIELDS = {'attachment', 'attachment_path', 'attachments', 'file_path', 'local_file'}
 
 # Presentation groups do not change evidence priority or source admission.
-SOURCE_GROUPS = ('企业资料', '监管披露', '媒体报道', '机构研究', '补充资料', '其他一手资料', '历史百科资料')
+SOURCE_GROUPS = ('Company materials', 'Regulatory filings', 'Independent news', 'Institutional research', 'Supplementary material', 'Other primary sources', 'Legacy encyclopedia records')
 SOURCE_GROUP_LABELS = {
-    'official': '企业资料', 'official_news': '企业资料', 'official_report': '企业资料',
-    'regulatory': '监管披露', 'media': '媒体报道', 'industry': '机构研究',
-    'supplementary': '补充资料', 'other': '其他一手资料', 'encyclopedia': '历史百科资料',
+    'official': 'Company materials', 'official_news': 'Company materials', 'official_report': 'Company materials',
+    'regulatory': 'Regulatory filings', 'media': 'Independent news', 'industry': 'Institutional research',
+    'supplementary': 'Supplementary material', 'other': 'Other primary sources', 'encyclopedia': 'Legacy encyclopedia records',
 }
 SOURCE_TYPE_LABELS = {
-    'official': '官方网页', 'official_news': '公司新闻', 'official_report': '公司报告',
-    'regulatory': '监管披露', 'media': '媒体报道', 'industry': '机构研究',
-    'supplementary': '补充资料', 'other': '其他一手资料', 'encyclopedia': '历史百科资料',
+    'official': 'Official webpage', 'official_news': 'Company announcement', 'official_report': 'Company report',
+    'regulatory': 'Regulatory filings', 'media': 'Independent news', 'industry': 'Institutional research',
+    'supplementary': 'Supplementary material', 'other': 'Other primary sources', 'encyclopedia': 'Legacy encyclopedia records',
 }
 
 
 
 def checked_material(value):
     if not isinstance(value, str):
-        raise ValueError('补充资料必须为文本。')
+        raise ValueError('Supplementary material必须为文本。')
     return value if value.strip() else ''
 
 
@@ -50,7 +50,7 @@ def _schema():
 
 def _supplementary(source):
     value = {key:source[key] for key in ('id','type','url','accessed_on','published_at') if key in source}
-    value.update(title='补充资料', url=None)
+    value.update(title='Supplementary material', url=None)
     return value
 
 
@@ -88,14 +88,14 @@ def result_sanitizer(material=''):
                     break
                 escaped = encoded
         for form in sorted(forms,key=len,reverse=True):
-            value = value.replace(form,'[补充资料原文未保存]')
+            value = value.replace(form,'[Supplied original not retained]')
         return value
 
     def metadata(value):
         if isinstance(value,dict):
             if value.get('type') == 'supplementary':
                 return _supplementary(value)
-            return {key:'[补充资料原文未保存]' if key=='supplementary_material' else metadata(item)
+            return {key:'[Supplied original not retained]' if key=='supplementary_material' else metadata(item)
                     for key,item in value.items() if key not in ATTACHMENT_FIELDS}
         if isinstance(value,list):
             return [metadata(item) for item in value]
@@ -180,7 +180,7 @@ def result_sanitizer(material=''):
                 if key not in properties and key in ATTACHMENT_FIELDS:
                     continue
                 if key == 'supplementary_material':
-                    result[key] = '[补充资料原文未保存]'
+                    result[key] = '[Supplied original not retained]'
                 elif key == 'model_content':
                     result[key] = raw_result(item)
                 elif key == 'research_process':

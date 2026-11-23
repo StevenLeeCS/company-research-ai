@@ -1,19 +1,19 @@
-# 分类案例索引（按需读取）
+# Classification examples — read selectively
 
-本索引用于品牌、产品与服务必做复核；时机、范围、补查、结束条件及记录位置见共享研究提示词第四节。按下表选最贴近的一两个案例，只读同目录 `classification-cases.json` 对应 id，结合推荐层级与例外对照现稿；同版本索引与匹配案例仍在上下文时直接复用。
+Use the focused business review in research.md section 4. Choose the closest one or two case IDs below and read only those entries in classification-cases.json. Reuse a version already in context. These English adaptations preserve historical decision boundaries; they are not current facts about these companies and are not a test-set answer key.
 
-| 疑问或触发情况 | 案例 |
+| Question | Case |
 |---|---|
-| 品类与单一型号、平台平级 | C01 宇树科技 |
-| 按场景、功能或工序拆得过细，尚未尝试上层概括 | C02 西啡科技 |
-| 眼妆、唇妆等菜单式细分；香氛、护理或工具混列 | C13 花知晓 |
-| 大类与描述仍无法说清重要商品范围或专业交付 | C03 名创优品、C11 理邦仪器 |
-| 母品牌、发行、投资等角色混淆；软件与实体商品混列 | C04 鹰角网络 |
-| 活动或系列是否算品牌；真实品牌的归属与角色 | C05 道旅科技、C08 内外 |
-| SDK、文档是否属于独立服务 | C06 影目科技 |
-| 奶茶、纯茶及口味细分成主类；试点被当作对外服务 | C07 快乐柠檬 |
-| 软件、模型与API是否应合并 | C09 深度求索 |
-| OEM/ODM、定制是否属于独立服务 | C10 康尔 |
-| 分类混用研发阶段、载荷，或合并后丢失状态 | C12 峰飞航空 |
+| Broad category mixed with one model/platform | C01 |
+| Scenarios, features or workflow stages split too finely | C02 |
+| Cosmetics menus versus fragrance, care and tools | C13 |
+| A broad summary hides important goods or specialist deliverables | C03, C11 |
+| Corporate, publishing, investment roles; software mixed with merchandise | C04 |
+| Campaign versus real brand; genuine sub-brand retention | C05, C08 |
+| SDK/documentation versus independent service | C06 |
+| Tea varieties, snacks or demonstration capabilities | C07 |
+| Software, model access and hosted API delivery | C09 |
+| OEM/ODM or substantive customization | C10 |
+| Aircraft form, payload, development and availability | C12 |
 
-每例含公司与研究日期、关键原句、必要出处、原有表达、建议、理由、例外和预期处理。来源是用户提供的 results.zip 历史记录：只核对分类表达，未重新核查公司现状。主要商品类别是本工具的默认展示口径，不等于旧报告细分即为事实错误；明确问题局部修正，编辑建议结合报告用途，待核实项补查具体依据，正向保留项防止过度合并。不要把所有商品压成“智能产品”“医疗设备”等行业总称，或跨品牌合并产品；复杂业务兼看收拢与保留两个方向，不要求案例数量增加。
+Distinguish confirmed issues, editorial conventions, pending identities and positive retention. A historical finer split is not automatically a factual error. Summarize first, retain important delivery differences and avoid fixed category counts. No new full-company research is required by this review.

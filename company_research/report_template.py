@@ -4,24 +4,24 @@ from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
 import re
 
-TEMPLATE = 'core-v4'
+TEMPLATE = 'core-v4-en-preview'
 CORE_METRICS = (
-    ('legal_name', '法定主体或所属主体'), ('founded', '成立时间'),
-    ('headquarters', '总部'), ('listing', '上市情况'),
-    ('employees', '员工人数'), ('revenue', '营业收入'),
-    ('current_year_revenue', '今年营业收入'),
-    ('international_revenue', '国际业务收入'),
-    ('international_revenue_share', '国际收入占比'),
-    ('sales_coverage', '销售覆盖国家及地区'),
+    ('legal_name', 'Legal entity / parent'), ('founded', 'Founded'),
+    ('headquarters', 'Headquarters'), ('listing', 'Listing status'),
+    ('employees', 'Employees'), ('revenue', 'Annual revenue'),
+    ('current_year_revenue', 'Current-year revenue'),
+    ('international_revenue', 'International revenue'),
+    ('international_revenue_share', 'International revenue share'),
+    ('sales_coverage', 'Sales coverage'),
 )
-CONTINENTS = ('亚洲', '欧洲', '非洲', '北美洲', '南美洲', '大洋洲')
+CONTINENTS = ('Asia', 'Europe', 'Africa', 'North America', 'South America', 'Oceania')
 BASIC_COUNTRY_LIMIT = 5
 REGION_COUNTRY_LIMIT = 10
 CHINA = {'中国', '中国大陆', '中国内地', '中国香港', '中国澳门', '香港', '澳门',
-         '中华人民共和国', 'china', 'prc', 'p.r.c.', 'mainland china', 'hong kong', 'macao', 'macau'}
-OPERATOR_WORDS = {'~': ('约', '大约', '~'), '>': ('超过', '多于', '>'),
-                  '>=': ('至少', '不少于', '>='), '<': ('少于', '不足', '<'),
-                  '<=': ('至多', '不超过', '<=')}
+         '中华人民共和国', 'china', 'prc', 'p.r.c.', 'mainland china', 'hong kong', 'macao', 'macau', 'hong kong sar', 'macao sar', 'macau sar', 'china (mainland)', "people's republic of china"}
+OPERATOR_WORDS = {'~': ('about ', 'approximately ', '~'), '>': ('over ', 'more than ', '>'),
+                  '>=': ('at least ', '>='), '<': ('under ', 'less than ', '<'),
+                  '<=': ('at most ', '<=')}
 
 _AMOUNT_KEYS = {'revenue', 'current_year_revenue', 'international_revenue'}
 _CURRENCIES = {'CNY': '人民币', 'RMB': '人民币', '人民币': '人民币', '元': '人民币',
@@ -51,14 +51,12 @@ def _number_parts(value):
 
 
 def _money_unit(unit):
-    unit = unit.strip().upper()
-    for scale, multiplier in (('亿', 100000000), ('万', 10000), ('千', 1000), ('', 1)):
-        for name, currency in _CURRENCIES.items():
-            forms = {scale + name, name + scale} if scale else {name}
-            if currency == '人民币':
-                forms |= {'人民币' + scale + '元', scale + '元人民币'}
-            if unit in forms:
-                return currency, Decimal(multiplier)
+    compact = re.sub(r'\s+', '', str(unit)).upper()
+    aliases = {'USD':'USD','US$':'USD','EUR':'EUR','GBP':'GBP','HKD':'HKD','JPY':'JPY','CNY':'CNY','RMB':'CNY','AUD':'AUD','CAD':'CAD','SGD':'SGD'}
+    for scale,multiplier in (('BILLION',1000000000),('MILLION',1000000),('THOUSAND',1000),('',1)):
+        for name,currency in aliases.items():
+            if compact in ({name+scale,scale+name} if scale else {name}):
+                return currency,Decimal(multiplier)
     return None
 
 
@@ -77,36 +75,22 @@ def _financial_display(item, *, compact_currency=False):
     parts = _number_parts(item['value'])
     if parts is None:
         return None
-    number, qualifier, inline_unit = parts
-    unit = item.get('unit', '')
-    display_parts = _number_parts(item['display']) if item.get('display') else None
-    if item.get('display') and display_parts is None:
-        return None  # Retain unstructured explanations and their qualifications.
-    if display_parts and display_parts[2]:
-        known_unit = (display_parts[2] in ('%', '％') if item['key'] == 'international_revenue_share'
-                      else _money_unit(display_parts[2]) is not None)
-        if not known_unit:
-            return None
-    qualifier = OPERATOR_WORDS.get(item.get('operator'), (qualifier or (
-        display_parts[1] if display_parts else ''),))[0]
-    if item['key'] == 'international_revenue_share':
-        if (not (unit or inline_unit) or
-                any(value not in ('', '%', '％') for value in (unit, inline_unit))):
-            return None
-        return qualifier + _readable_number(number) + '%'
-    currency = _money_unit(inline_unit or unit)
-    if not currency or (inline_unit and unit and _money_unit(unit) != currency):
+    number,qualifier,inline = parts
+    qualifier = OPERATOR_WORDS.get(item.get('operator'), (qualifier,))[0]
+    if item['key']=='international_revenue_share':
+        return qualifier+_readable_number(number)+'%' if item.get('unit',inline) in ('%','％') else None
+    currency = _money_unit(inline or item.get('unit',''))
+    if not currency:
         return None
-    name, multiplier = currency
+    name,multiplier=currency
     with localcontext() as context:
-        context.prec = max(28, len(number.as_tuple().digits) + 12)
-        amount = number * multiplier
-        if name == '人民币' or compact_currency:
-            suffix = '元人民币' if name == '人民币' else name
-            for divisor, label in ((100000000, '亿' + suffix), (10000, '万' + suffix), (1, suffix)):
-                if abs(amount) >= divisor or divisor == 1:
-                    return qualifier + _readable_number(amount / divisor) + label
-    return qualifier + _readable_number(amount) + name
+        context.prec=max(28,len(number.as_tuple().digits)+15)
+        amount=number*multiplier
+        if compact_currency:
+            for divisor,suffix in ((1000000000,' billion'),(1000000,' million'),(1000,' thousand'),(1,'')):
+                if abs(amount)>=divisor or divisor==1:
+                    return qualifier+name+' '+_readable_number(amount/divisor)+suffix
+        return qualifier+name+' '+_readable_number(amount)
 
 
 def country_examples(record, field, limit):
@@ -116,25 +100,19 @@ def country_examples(record, field, limit):
 
 
 def fixed_metric_display(item, *, compact_currency=False):
-    """Canonical display, without changing the underlying research values."""
-    value = item['value']
-    if value == '-':
-        return '-'
-    if item['key'] == 'employees':
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
-            number = int(value) if isinstance(value, float) and value.is_integer() else value
-            display = format(number, ',') + item.get('unit', '人')
-        else:
-            text = str(value)
-            display = text if text.endswith(('人', '名')) else text + item.get('unit', '人')
-        words = OPERATOR_WORDS.get(item.get('operator'), ())
-        return (words[0] if words else '') + display
-    if item['key'] == 'sales_coverage' and isinstance(value, list):
-        if len(value) > BASIC_COUNTRY_LIMIT:
-            return f'已核实{len(value)}个境外市场'
-        return '、'.join(str(v).strip() for v in value)
-    if item['key'] in _AMOUNT_KEYS or item['key'] == 'international_revenue_share':
-        return _financial_display(item, compact_currency=compact_currency)
+    value=item['value']
+    if value=='-':return '-'
+    if item['key']=='employees':
+        if isinstance(value,(int,float)) and not isinstance(value,bool):
+            display=format(int(value) if isinstance(value,float) and value.is_integer() else value,',')
+        else:display=str(value)
+        if not re.search(r'\b(?:people|employees)\s*$',display,re.I):display+=' '+item.get('unit','people').strip()
+        words=OPERATOR_WORDS.get(item.get('operator'),())
+        return (words[0] if words else '')+display
+    if item['key']=='sales_coverage' and isinstance(value,list):
+        return f'Verified {len(value)} markets outside China' if len(value)>BASIC_COUNTRY_LIMIT else ', '.join(v.strip() for v in value)
+    if item['key'] in _AMOUNT_KEYS or item['key']=='international_revenue_share':
+        return _financial_display(item,compact_currency=compact_currency)
     return None
 
 
@@ -147,19 +125,19 @@ def metric_annotations(item):
     if item['key'] == 'sales_coverage' and not (isinstance(value, list) and len(value) <= BASIC_COUNTRY_LIMIT):
         examples = country_examples(item, 'value', BASIC_COUNTRY_LIMIT)
         if examples:
-            notes.append('部分国家/地区：' + '、'.join(examples))
+            notes.append('Examples: ' + ', '.join(examples))
         if isinstance(value, list):
-            notes.append('非完整覆盖名单')
+            notes.append('Non-exhaustive list')
     display = fixed_metric_display(item) or item.get('display', str(value))
     if item.get('as_of') and item['as_of'] not in display:
-        notes.append('截至 ' + item['as_of'])
+        notes.append('As of ' + item['as_of'])
     if item.get('period'):
         period = item['period']
         year = period['start'][:4]
         full = period['start'] == year + '-01-01' and period['end'] == year + '-12-31'
         if not (full and year + '年' in re.sub(r'\s+', '', display + item['label'])):
-            notes.append(('财年 ' if period.get('basis') == 'fiscal_year' else '')
-                         + (year + ' 年全年' if full else period['start'] + ' 至 ' + period['end']))
+            notes.append(('Fiscal year ' if period.get('basis') == 'fiscal_year' else '')
+                         + (year + ' full year' if full else period['start'] + ' to ' + period['end']))
     return notes
 
 
@@ -184,60 +162,34 @@ def reader_metric_scope(item):
         separators[index - 1] + parts[index].strip() for index in kept[1:])
 
 
-def metric_issues(item, path):
-    errors = []
-    value = item['value']
-    if value == '-':
-        return errors
-    compact = lambda text: re.sub(r'[\s,，]', '', str(text))
-    if item['key'] == 'employees':
-        # A headcount may be reported as a rounded single figure, but not as several populations.
-        valid = (not isinstance(value, bool) and (
-            isinstance(value, int) and value >= 0 or
-            isinstance(value, float) and value >= 0 or
-            isinstance(value, str) and re.fullmatch(r'\d+(?:\.\d+)?(?:千|万|百万|亿)?(?:人|名)?', compact(value))))
-        primary = fixed_metric_display(item)
-        words = OPERATOR_WORDS.get(item.get('operator'), ())
-        bare = primary[len(words[0]):] if words else primary
-        allowed = {compact(bare), compact(primary)} | {word + compact(bare) for word in words}
-        if (not valid or not re.fullmatch(r'(?:千|万|百万|亿)?(?:人|名)', item.get('unit', '人')) or
-                not re.fullmatch(r'\d+(?:\.\d+)?(?:千|万|百万|亿)?(?:人|名)', compact(bare)) or
-                item.get('display') and compact(item['display']) not in allowed):
-            errors.append({'code': 'employee_primary_value', 'path': path,
-                           'message': '员工主值只填一个人数，display须与value一致；全职、兼职及其它人数放scope。'})
-    if item['key'] == 'sales_coverage':
-        primary = fixed_metric_display(item)
-        display = item.get('display')
-        texts = (value if isinstance(value, list) else [value]) + ([display] if display else [])
+def metric_issues(item,path):
+    errors=[];value=item['value']
+    if value=='-':return errors
+    def issue(code,message):errors.append({'code':code,'path':path,'message':message})
+    compact=lambda text:re.sub(r'[\s,]','',str(text)).casefold()
+    if item['key']=='employees':
+        valid=(not isinstance(value,bool) and (isinstance(value,(int,float)) and value>=0 or isinstance(value,str) and re.fullmatch(r'\d+(?:\.\d+)?(?:thousand|million)?(?:people|employees)?',compact(value))))
+        primary=fixed_metric_display(item);words=OPERATOR_WORDS.get(item.get('operator'),())
+        bare=primary[len(words[0]):] if words else primary
+        allowed={compact(bare),compact(primary)}|{compact(word+bare) for word in words}
+        if not valid or item.get('unit','people').strip().casefold() not in ('people','employees') or item.get('display') and compact(item['display']) not in allowed:
+            issue('employee_primary_value','Use one headcount; put other employee populations in scope. Display must agree with value and unit.')
+    if item['key']=='sales_coverage':
+        display=item.get('display');texts=(value if isinstance(value,list) else [value])+([display] if display else [])
+        # Generated partial-list text explicitly says outside China; do not mistake that qualification for a named market.
         for text in texts:
-            parts = re.split(r'[、,，;；:：/\n]+', str(text).strip().casefold())
-            if any(part.strip() in CHINA or re.search(r'中国|香港|澳门|\b(?:china|hong kong|macao|macau|prc)\b', part) for part in parts):
-                errors.append({'code': 'domestic_sales_coverage', 'path': path,
-                               'message': '销售覆盖国家及地区仅填非中国市场；数量也须为境外口径。'})
-                break
-        if primary is not None:
-            mismatch = any(not isinstance(v, str) or not v.strip() or
-                           re.search(r'[\d:：;；、\n]', v) for v in value)
-            mismatch = mismatch or len({str(v).strip().casefold() for v in value}) != len(value)
-            mismatch = mismatch or bool(display and compact(display) != compact(primary))
+            if re.fullmatch(r'Verified \d+ markets outside China',str(text)):continue
+            parts=re.split(r'[,;:/\n]+',str(text).strip().casefold())
+            if any(p.strip() in CHINA or re.fullmatch(r'(?:mainland )?china(?: \(mainland\))?|hong kong(?: sar)?|maca[ou](?: sar)?|prc',p.strip()) for p in parts):
+                issue('domestic_sales_coverage','Commercial market coverage excludes China, Hong Kong and Macao.');break
+        if isinstance(value,list):
+            mismatch=(any(not isinstance(v,str) or not v.strip() or re.search(r'[\d:;\n]',v) for v in value) or len({str(v).strip().casefold() for v in value})!=len(value) or bool(display and compact(display)!=compact(fixed_metric_display(item))))
         else:
-            # A count is a valid fallback when no named markets have been disclosed.
-            count = r'(?:约|超过|至少|不少于|多于|>|>=|~)?\d+(?:\.\d+)?(?:多|余|\+)?(?:个)?(?:国家(?:及地区|和地区)?|国家/地区|市场)'
-            raw = compact(value) + (str(item.get('unit', '')) if isinstance(value, (int, float)) else '')
-            if isinstance(value, (int, float)) and not isinstance(value, bool) and not item.get('unit') and display:
-                raw = compact(display) if re.findall(r'\d+(?:\.\d+)?', compact(display)) == [compact(value)] else raw
-            mismatch = not bool(re.fullmatch(count, raw))
-            if display:
-                match = re.fullmatch(count, compact(display))
-                count_key = raw.replace('个', '')
-                equivalents = {count_key}
-                for word in OPERATOR_WORDS.get(item.get('operator'), ()):
-                    equivalents.add(word + count_key)
-                mismatch = (mismatch or not bool(match) or
-                            compact(display).replace('个', '') not in equivalents)
-        if mismatch:
-            errors.append({'code': 'sales_coverage_display', 'path': path,
-                           'message': '已知名单用字符串数组直接列出，不加数量前缀；value与display口径一致。仅有境外数量时可保留数量与单位。'})
+            count=r'(?:about|approximately|over|morethan|atleast|>|>=|~)?\d+(?:\.\d+)?\+?(?:countries(?:andterritories)?|countries/territories|markets)'
+            raw=compact(value)+(compact(item.get('unit','')) if isinstance(value,(int,float)) else '')
+            equivalent={raw}|{compact(w)+raw for w in OPERATOR_WORDS.get(item.get('operator'),())}
+            mismatch=not bool(re.fullmatch(count,raw)) or bool(display and compact(display) not in equivalent)
+        if mismatch:issue('sales_coverage_display','Use an English country-name array or a qualified numeric market count. Display must agree with the structured value.')
     return errors
 
 
@@ -256,9 +208,9 @@ def template_issues(profile):
 
     def placeholder(record, path, *reason_paths):
         if record.get('source_ids'):
-            error('placeholder_evidence', path + '.source_ids', '未知内容用 -，不得附加看似支持该占位符的引用。')
+            error('placeholder_evidence', path + '.source_ids', 'Use - without citations for unknown content.')
         if not has_reason(path, *reason_paths):
-            error('missing_reason', path, '已查询但暂缺的内容须在 quality.missing_fields 说明具体原因。')
+            error('missing_reason', path, 'Record a specific reason for a researched gap in quality.missing_fields.')
 
     items = profile['basic_info']
     by_key = {}
@@ -267,17 +219,17 @@ def template_issues(profile):
         key = item['key']
         errors.extend(metric_issues(item, path))
         if 'source_ids' not in item:
-            error('missing_evidence_field', path + '.source_ids', '每项保留 source_ids；未知项使用空数组。')
+            error('missing_evidence_field', path + '.source_ids', 'Keep source_ids for every metric; use [] for unknown values.')
         if key in by_key:
-            error('duplicate_metric', path + '.key', '固定指标不能重复。')
+            error('duplicate_metric', path + '.key', 'Fixed metrics cannot be duplicated.')
         by_key[key] = item
         if item['value'] == '-':
             placeholder(item, path, 'basic_info.' + key)
             if item.get('display', '-') != '-' or any(
                     field in item for field in ('unit', 'operator', 'as_of', 'period', 'scope', 'statement_date', 'display_countries')):
-                error('placeholder_metadata', path, '未知指标只保留 -，不附数值展示、单位、时间、运算符或口径。')
+                error('placeholder_metadata', path, 'An unknown metric keeps only - and empty citations, without numerical metadata.')
         elif item['value'] is None or item['value'] == '' or item['value'] == []:
-            error('invalid_core_value', path + '.value', '未知业务内容须填字符串 -，不能用 null、空字符串或空列表。')
+            error('invalid_core_value', path + '.value', 'Use - for unknown business content, not null or empty values.')
         if key == 'sales_coverage' and item.get('display_countries'):
             allowed = item['value'] if isinstance(item['value'], list) else [
                 country for row in profile['global_presence']['market_regions'] for country in row['countries'] if country != '-']
@@ -289,23 +241,23 @@ def template_issues(profile):
         elif by_key[key]['label'] != label:
             error('core_metric_label', 'basic_info.' + key + '.label', '核心项使用固定名称：' + label)
     if all(key in by_key for key, _ in CORE_METRICS) and [x['key'] for x in items[:len(CORE_METRICS)]] != [key for key, _ in CORE_METRICS]:
-        error('core_metric_order', 'basic_info', '固定十项按骨架顺序保留，不添加扩展项。')
+        error('core_metric_order', 'basic_info', 'Keep the ten metrics in template order without extra fields.')
     if len(items) != len(CORE_METRICS) or set(by_key) != {key for key, _ in CORE_METRICS}:
-        error('fixed_metric_count', 'basic_info', '基本信息只允许固定十项。')
+        error('fixed_metric_count', 'basic_info', 'Key information permits exactly the ten fixed metrics.')
 
     for group in ('market_regions', 'operating_regions'):
         regions = profile['global_presence'][group]
         if [row['region'] for row in regions] != list(CONTINENTS):
-            error('region_continents', 'global_presence.' + group, '两表均按固定六洲顺序填写。')
+            error('region_continents', 'global_presence.' + group, 'Both geographic tables use the fixed six-continent order.')
         countries = set()
         for index, row in enumerate(regions):
             path = f'global_presence.{group}[{index}]'
             if row['countries'] == ['-']:
                 placeholder(row, path, f'global_presence.{group}.' + row['region'])
             elif not row['countries'] or '-' in row['countries']:
-                error('region_countries', path + '.countries', '填写已核实国家清单，未知时只填 ["-"]。')
+                error('region_countries', path + '.countries', 'Use verified country names, or ["-"] when unknown.')
             elif not row['source_ids']:
-                error('missing_evidence', path + '.source_ids', '已知国家须有实际来源。')
+                error('missing_evidence', path + '.source_ids', 'Known countries need actual supporting sources.')
             shown = row.get('display_countries')
             if shown and (row['countries'] == ['-'] or any(x not in row['countries'] for x in shown)):
                 error('invalid_display_countries', path, '展示清单只能是已核实完整清单的非空子集。')
@@ -314,9 +266,9 @@ def template_issues(profile):
                     continue
                 normalized = country.strip().casefold()
                 if group == 'market_regions' and normalized in CHINA:
-                    error('domestic_market', path + '.countries', '全球市场覆盖表不含中国。')
+                    error('domestic_market', path + '.countries', 'Commercial market coverage excludes China, Hong Kong and Macao.')
                 if normalized in countries:
-                    error('duplicate_region_country', path + '.countries', '同一国家在同一张表中只出现一次。')
+                    error('duplicate_region_country', path + '.countries', 'A country can occur only once in each table.')
                 countries.add(normalized)
 
     for section in ('overview', 'business', 'global_presence'):
@@ -388,7 +340,7 @@ def financial_period_issues(profile, cutoff):
                 valid = False
             if not valid:
                 errors.append({'code': 'current_revenue_period', 'path': path + '.period',
-                               'message': '今年营业收入须从当年1月1日或当前非自然年财年起始日累计至已披露期末，不能用单季或旧财年替代。'})
+                               'message': 'Current-year revenue must accumulate from the current calendar/fiscal-year opening to a disclosed period end, not a standalone quarter or an old year.'})
             try:
                 disclosed = date.fromisoformat(metric['statement_date'])
                 disclosed_ok = end is not None and end <= disclosed <= cutoff
@@ -396,7 +348,7 @@ def financial_period_issues(profile, cutoff):
                 disclosed_ok = False
             if not disclosed_ok:
                 errors.append({'code': 'current_revenue_disclosure', 'path': path + '.statement_date',
-                               'message': '记录实际公开披露日，须不早于累计期末且不晚于研究截至日。'})
+                               'message': 'Record the actual public disclosure date, between the cumulative period end and research cutoff.'})
             continue
         if metric['key'] not in ('revenue', 'international_revenue', 'international_revenue_share') or metric['value'] == '-':
             continue
@@ -414,9 +366,9 @@ def financial_period_issues(profile, cutoff):
                 valid = False
         if not valid:
             errors.append({'code': 'annual_financial_period', 'path': path,
-                           'message': '收入及占比须为去年自然年全年；非自然年完整财年须明确 basis=fiscal_year 和起止日期。'})
+                           'message': 'Use the previous complete calendar year, or an explicit complete non-calendar fiscal year with actual dates.'})
         else:
             periods.append((period['start'], period['end'], period.get('basis', 'calendar_year')))
     if len(set(periods)) > 1:
-        errors.append({'code': 'financial_period_mismatch', 'path': 'basic_info', 'message': '营业收入、国际业务收入及占比须采用同一完整年度。'})
+        errors.append({'code': 'financial_period_mismatch', 'path': 'basic_info', 'message': 'Revenue, international revenue and share must use the same complete annual period.'})
     return errors

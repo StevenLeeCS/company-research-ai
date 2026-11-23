@@ -689,3 +689,11 @@ h2{font-size:19px;margin-bottom:16px}
 .report-page #metric-sales_coverage .metric-references>summary{display:none}
 .report-page .metric-reference-list{background:#fff}
 }
+
+/* English preview: same structure, readable Latin text and long names. */
+html[lang="en"] body {font-family:Inter,"Segoe UI",Arial,sans-serif;}
+html[lang="en"] .prose,html[lang="en"] .news-excerpt {line-height:1.65;}
+html[lang="en"] .metric,html[lang="en"] .business-card,html[lang="en"] .source-list li {min-width:0;overflow-wrap:anywhere;}
+html[lang="en"] .metric-value strong {font-variant-numeric:tabular-nums;}
+html[lang="en"] .metric-unit,html[lang="en"] .metric-affix {white-space:normal;}
+html[lang="en"] .name-line h1 {overflow-wrap:anywhere;}

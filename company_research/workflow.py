@@ -20,13 +20,13 @@ def dumped(value):
 def fingerprint_issues(task):
     path = Path(task['reference']['input_path'])
     if not path.exists():
-        return [], [{'code': 'input_not_available', 'path': 'reference.input_path', 'message': '原输入文件已不在此环境，未重新核对指纹。'}]
+        return [], [{'code': 'input_not_available', 'path': 'reference.input_path', 'message': 'Original input is unavailable in this environment; its fingerprint was not rechecked.'}]
     try:
         fingerprint = hashlib.sha256(path.read_bytes()).hexdigest()
     except OSError as exc:
         raise TaskError('read_failed', path, '无法重新核对输入文件。', 3) from exc
     if fingerprint != task['reference']['sha256']:
-        return [{'code': 'input_fingerprint_changed', 'path': 'reference.sha256', 'message': '原输入内容已变化，请重新准备任务。'}], []
+        return [{'code': 'input_fingerprint_changed', 'path': 'reference.sha256', 'message': 'The original input has changed; prepare a fresh task.'}], []
     return [], []
 
 

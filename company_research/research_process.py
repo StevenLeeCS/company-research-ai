@@ -23,9 +23,9 @@ def sanitize_process(value, sources, material=''):
 
 
 def supplementary_note(source_id):
-    return {'source_id': source_id, 'locator': '补充资料', 'excerpts': [],
-            'summary': '使用用户提供的补充资料，仅保留整理后的事实引用。',
-            'limitations': '不公开原文、摘录及附件路径。'}
+    return {'source_id': source_id, 'locator': 'Supplementary material', 'excerpts': [],
+            'summary': 'User material was used; only attributed synthesized facts are retained.',
+            'limitations': 'Originals, excerpts and attachment paths are private.'}
 
 
 def public_process(value, sources):
@@ -59,13 +59,13 @@ def process_issues(profile):
         path = f'source_notes[{i}]'
         sid = note['source_id']
         if sid in seen:
-            error('duplicate_process_source', path + '.source_id', '同一来源只保留一张资料卡。')
+            error('duplicate_process_source', path + '.source_id', 'Keep one evidence note per source.')
         seen.add(sid)
         if sid in sources and sources[sid]['type'] != 'supplementary':
             if not note['excerpts'] and not note.get('excerpt_note', '').strip():
-                error('missing_excerpt_reason', path + '.excerpts', '保留原文短摘录；无可用摘录时填写 excerpt_note 说明原因。')
+                error('missing_excerpt_reason', path + '.excerpts', '保留Short original excerpts；无可用摘录时填写 excerpt_note 说明原因。')
     for sid in sources.keys() - seen:
         error('missing_process_source', 'source_notes', '已读来源缺少资料卡：' + sid)
     if sorted(row['area'] for row in process['coverage']) != sorted(COVERAGE_AREAS):
-        error('process_coverage', 'coverage', '分别回应基本经营、品牌产品服务、海外布局和动态四类入口。')
+        error('process_coverage', 'coverage', '分别回应基本经营、品牌产品服务、Geographic presence和动态四类入口。')
     return errors
