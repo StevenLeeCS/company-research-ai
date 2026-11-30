@@ -1,10 +1,10 @@
 # 公司海外业务研究工具包
 
-当前版本：1.7.0。
+当前版本：1.8.0。
 
 ## 自动批量研究
 
-Windows 上解压整个工具包，在解压目录打开 PowerShell。需要 Python 3.11 或更新版本，以及已经通过 ChatGPT 登录的 Codex CLI。本机验证使用 Codex CLI 0.172.0。安装 Python 依赖并查看本机配置：
+Windows 上解压整个工具包，在解压目录打开 PowerShell。需要 Python 3.11 或更新版本，以及已配置好认证和模型的 Codex CLI。上一版 Windows 验证使用 Codex CLI 0.172.0。安装 Python 依赖并检查 CLI 命令能力：
 
 ```powershell
 python -m venv .venv
@@ -12,14 +12,14 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m company_research auto check
 ```
 
-如果本机 Codex 版本缺少自动审批功能，可以在同一目录安装测试所用版本，然后用它完成登录：
+如果让 Codex 执行研究且本机版本缺少自动审批功能，可以在同一目录安装上一版验证所用的版本：
 
 ```powershell
 npm install --prefix cli-runtime --no-audit --no-fund --ignore-scripts @openai/codex@0.172.0
 .\cli-runtime\node_modules\.bin\codex.ps1 login
 ```
 
-若需要指定可执行文件，给 `check`、`start` 或 `resume` 加上 `--codex` 和相应路径。目录中有现成的本地测试版 CLI 时优先使用该版本。
+若使用 ChatGPT 登录，安装命令后的 `login` 可在 Codex CLI 中完成认证。选择其它模型配置时，按本机 CLI 的配置方式操作。需要指定 Codex 可执行文件时，给 `check`、`start` 或 `resume` 加 `--codex` 和相应路径。同目录的 Codex 原生测试版程序优先使用。
 
 CSV 至少有公司名称和官网。保存为 UTF-8；旧版 Excel 的 GB18030 文件可用 `--encoding gb18030`。
 
@@ -36,7 +36,20 @@ CSV 至少有公司名称和官网。保存为 UTF-8；旧版 Excel 的 GB18030 
 
 也可以在本机 Codex 项目对话里提供 CSV，要求按此节启动。`start` 立即开始真实研究。想先查看名单能否导入，可用 `auto prepare` 代替 `auto start`，再用 `auto resume` 启动已准备好的批次。
 
-自动研究固定使用 GPT-6.2 Sol High。总调度安排独立的公司会话；每家公司保存初稿后继续业务复核，成果通过工具包校验和总调度验收后交付。默认并行两家公司，可通过 `--parallel` 指定 1 至 5。每个研究会话只分配一家，避免跨公司资料混用。补充资料只取 CSV 对应行的内容，留空即按没有处理。研究截至日默认上海当天，可用 `--as-of YYYY-MM-DD` 固定日期。
+默认由 Codex 总调度并执行研究。总调度安排独立的公司会话，每家公司保存初稿后在原会话复核，成果通过工具包校验和总调度验收后交付。默认并行两家公司，可通过 `--parallel` 指定 1 至 5。每个研究会话只分配一家。补充资料只取 CSV 对应行的内容，留空即按没有处理。研究截至日默认上海当天，可用 `--as-of YYYY-MM-DD` 固定日期。
+
+### 使用 Claude Code 做研究
+
+在本机配置好 Claude Code 的模型、认证和联网工具，再运行：
+
+```powershell
+.\.venv\Scripts\python.exe -m company_research auto check --worker-cli claude
+.\.venv\Scripts\python.exe -m company_research auto start --worker-cli claude --csv companies.csv --out-dir results/batch-claude-001
+```
+
+Codex 负责派单和验收，Claude Code 写初稿和复核。研究使用 Claude Code 用户配置和内置网页工具。需要指定 Claude Code 可执行文件时，加 `--claude` 和路径。`auto check` 检查 CLI 命令能力，真实请求的认证、模型和联网权限以运行时结果为准。
+
+`auto prepare` 也接受 `--worker-cli claude`。`auto resume` 从批次状态读取研究端及会话 ID。若最初通过参数指定可执行文件，恢复时可再次传入相同路径，并使用原 CLI 配置。
 
 可从另一个终端查看状态、取消单项或停止批次。任务编号可在状态输出和成果索引中找到：
 
@@ -58,7 +71,7 @@ CSV 至少有公司名称和官网。保存为 UTF-8；旧版 Excel 的 GB18030 
 
 已验收的完整成果和部分资料缺失的成果都进入 ZIP。失败、取消、无效和重复条目写入交付清单。若打包失败，修复文件或磁盘问题后执行同一个 `auto resume` 即可重试打包。保留整个批次目录，在原位置用创建批次时的工具包版本恢复。启动新批次请使用新目录名。
 
-账户额度耗尽时，程序保存进度并降低探测频率。探测成功后会自动唤醒总调度，继续剩余任务。等待期间请保持本机和协调程序运行。若遇到模型不可用、登录或权限错误，`status` 会显示阻碍；修复环境后可用 `resume` 继续。
+账户额度不足或遇到限流时，程序保存进度并探测出现问题的 CLI。`status` 的 `waiting_for` 显示正在等待的执行端。探测成功后继续剩余任务。等待期间请保持本机和协调程序运行。若遇到模型不可用、认证或权限错误，`status` 会显示阻碍，修复环境后可用 `resume` 继续。
 
 ## 跨批次查找和打包
 

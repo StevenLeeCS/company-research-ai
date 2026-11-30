@@ -16,7 +16,7 @@ class Parser(argparse.ArgumentParser):
 def parser():
     root = Parser(description='公司海外业务研究：准备任务、校验并导出报告。')
     commands = root.add_subparsers(dest='command', required=True)
-    commands.add_parser('auto', help='通过本机 Codex 自动研究公司名单')
+    commands.add_parser('auto', help='通过本机 CLI 自动研究公司名单')
     prepare = commands.add_parser('prepare-batch', help='准备单公司或 CSV 名单的研究任务')
     source = prepare.add_mutually_exclusive_group(required=True)
     source.add_argument('--input', type=Path, help='单公司 UTF-8 JSON')
