@@ -24,10 +24,6 @@ dist/
 .DS_Store
 Thumbs.db
 
-# Experimental web portal and Ark fallback; retained locally, not published
-/cli_portal/
-/ark_responses/
-
 # Generated research and local input materials
 /.runtime-tmp/
 /inputs/

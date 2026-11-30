@@ -1,6 +1,84 @@
 # 公司海外业务研究工具包
 
-当前版本：1.4.3。
+当前版本：1.7.0。
+
+## 自动批量研究
+
+Windows 上解压整个工具包，在解压目录打开 PowerShell。需要 Python 3.11 或更新版本，以及已经通过 ChatGPT 登录的 Codex CLI。本机验证使用 Codex CLI 0.172.0。安装 Python 依赖并查看本机配置：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\python.exe -m company_research auto check
+```
+
+如果本机 Codex 版本缺少自动审批功能，可以在同一目录安装测试所用版本，然后用它完成登录：
+
+```powershell
+npm install --prefix cli-runtime --no-audit --no-fund --ignore-scripts @openai/codex@0.172.0
+.\cli-runtime\node_modules\.bin\codex.ps1 login
+```
+
+若需要指定可执行文件，给 `check`、`start` 或 `resume` 加上 `--codex` 和相应路径。目录中有现成的本地测试版 CLI 时优先使用该版本。
+
+CSV 至少有公司名称和官网。保存为 UTF-8；旧版 Excel 的 GB18030 文件可用 `--encoding gb18030`。
+
+```csv
+公司名称,官网,补充资料
+安克创新,https://www.anker.com/,
+```
+
+把名单保存为 `companies.csv` 后，在同一终端运行：
+
+```powershell
+.\.venv\Scripts\python.exe -m company_research auto start --csv companies.csv --out-dir results/batch-001
+```
+
+也可以在本机 Codex 项目对话里提供 CSV，要求按此节启动。`start` 立即开始真实研究。想先查看名单能否导入，可用 `auto prepare` 代替 `auto start`，再用 `auto resume` 启动已准备好的批次。
+
+自动研究固定使用 GPT-6.2 Sol High。总调度安排独立的公司会话；每家公司保存初稿后继续业务复核，成果通过工具包校验和总调度验收后交付。默认并行两家公司，可通过 `--parallel` 指定 1 至 5。每个研究会话只分配一家，避免跨公司资料混用。补充资料只取 CSV 对应行的内容，留空即按没有处理。研究截至日默认上海当天，可用 `--as-of YYYY-MM-DD` 固定日期。
+
+可从另一个终端查看状态、取消单项或停止批次。任务编号可在状态输出和成果索引中找到：
+
+```powershell
+.\.venv\Scripts\python.exe -m company_research auto status --out-dir results/batch-001
+.\.venv\Scripts\python.exe -m company_research auto cancel --out-dir results/batch-001 --job company-003
+.\.venv\Scripts\python.exe -m company_research auto stop --out-dir results/batch-001
+.\.venv\Scripts\python.exe -m company_research auto resume --out-dir results/batch-001
+```
+
+运行中可打开批次目录里的 `index.html`，查看进度和已验收成果。全批收尾后，自动在该目录生成 `批次名_成果.zip`，索引中会出现整批下载链接。一次提交的名单对应一个 ZIP。解压后使用以下文件。
+
+| 内容 | 用途 |
+|---|---|
+| `上传网站/` | 每家公司一对同名的公开报告 HTML 和 JSON，可集中选取上传 |
+| `调研过程/` | 各公司的调研过程 HTML 和 JSON |
+| `index.html` | 离线查看所有公司状态，打开报告和调研过程 |
+| `交付清单.csv` | 用 Excel 查看公司名称、官网、研究截至日、交付状态和未交付原因 |
+
+已验收的完整成果和部分资料缺失的成果都进入 ZIP。失败、取消、无效和重复条目写入交付清单。若打包失败，修复文件或磁盘问题后执行同一个 `auto resume` 即可重试打包。保留整个批次目录，在原位置用创建批次时的工具包版本恢复。启动新批次请使用新目录名。
+
+账户额度耗尽时，程序保存进度并降低探测频率。探测成功后会自动唤醒总调度，继续剩余任务。等待期间请保持本机和协调程序运行。若遇到模型不可用、登录或权限错误，`status` 会显示阻碍；修复环境后可用 `resume` 继续。
+
+## 跨批次查找和打包
+
+运行下面的命令生成 `results/catalog.html`。双击打开后，可以按公司名称或官网搜索，直接打开最新报告、展开历史报告，或查看各批次的状态。研究截至日优先，其次按报告生成日排序。同名但官网不同的公司各自显示。
+
+```powershell
+.\.venv\Scripts\python.exe -m company_research catalog
+```
+
+总目录扫描 `results/` 下的直接子目录，读取手动批次的 `batch.json` 和自动批次的 `state.json`。新批次有交付后，再运行一次即可刷新。有读取问题的批次或交付记录会单独列出。批次存放在其他位置时，使用 `--results-dir` 指定各批次文件夹所在的共同目录。
+
+需要把多个批次的报告上传到网站时，在一个命令中重复填写 `--batch`，使用成果总目录显示的文件夹名：
+
+```powershell
+.\.venv\Scripts\python.exe -m company_research pack --batch batch-001 --batch batch-002 --output upload.zip
+```
+
+解压 ZIP 后选择需要上传的文件。每家公司取所选批次中最新的已交付版本，公开报告 HTML 和 JSON 在同一层，并使用相同的文件名主体。压缩包仅包含这两种公开报告。命令回执列明来源批次、研究截至日和文件名。发现所选批次的交付记录损坏或文件缺失时，命令会报错，便于核对遗漏。
+
+## 手动研究
 
 在具备联网检索、本地文件读写和 Python 执行能力的 AI 中打开本文件夹，直接说：
 
@@ -155,7 +233,7 @@ batch.json 状态：pending 未完成、completed 已完成、partial 有缺失�
 
 不能完成时保留已有资料与具体阻碍，不生成看似成功的资料。报告 HTML 和公开 JSON 使用同一份正文，保留输入表头和来源；调研过程单独生成 JSON/HTML，保留资料卡与本次业务复核结论。报告不含过程正文、折叠区、导航或跳转入口。Logo 按输入 URL 联网加载，缺失或加载失败时隐藏，由模板处理，不另行下载或寻找替代图片。
 
-JSON 保存资料与来源，HTML 的配色、字体和排版由统一模板及样式控制，外观调整无需改动 JSON 结构。网站自行读取 JSON 排版时，由网站端控制外观。
+JSON 保存资料与来源，HTML 的配色、字体和排版由统一模板及样式控制，外观调整无需改动 JSON 结构。
 
 HTML 由统一模板生成，使用纯白背景、白至淡紫渐变卡片和紧凑排版。正文与标题对齐，桌面端保留两侧及正文与目录之间的空白；以下说明页面行为，无需 Agent 另行排版。
 
